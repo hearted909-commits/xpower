@@ -1,4 +1,4 @@
-<!-- Updated build: WhatsApp click-to-chat + mannequin previews in employee task stages -->
+<!-- Updated build: cloud attachments fallback (RTDB) + voice notes + WhatsApp employee picker + fit-to-screen zoom -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -894,7 +894,7 @@ button[onclick="searchOrderFromDashboard()"] i {
   #employeeTaskList .v73-task-delivery strong{font-size:16px!important}
 }
 </style>
-\n<style id="women-employee-task-transfer-v74">
+<style id="women-employee-task-transfer-v74">
 .v74-task-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .v74-task-actions .v72-task-detail{margin:0}
 .v74-women-transfer{border:1px solid #e7b7c8;background:#fceaf0;color:#923b5a;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:900;min-height:38px}
@@ -922,7 +922,7 @@ button[onclick="searchOrderFromDashboard()"] i {
   #employeeTaskList .v75-task-created strong{font-size:15px!important}
 }
 </style>
-\n<style id="formal-primary-order-dates-v80">
+<style id="formal-primary-order-dates-v80">
 /* المواعيد الأساسية: عرض رسمي وبارز وموحد في جميع شاشات ومراحل الطلب */
 .order-dates-shared{
   direction:rtl;display:block!important;width:100%;max-width:520px;box-sizing:border-box;
@@ -1070,7 +1070,7 @@ main .grid .bg-white{box-shadow:0 5px 18px rgba(30,64,175,.045)}
 <!-- ===== Firebase SDK (المزامنة بين الأجهزة) ===== -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 /* ▼▼▼ الصق هنا إعدادات مشروع Firebase الخاص بهذا البرنامج ▼▼▼ */
@@ -1106,7 +1106,7 @@ if (String(firebaseConfig.apiKey).startsWith("PASTE")) {
                 remove: async (path) => { await st.deleteObject(st.ref(storage, path)); }
             };
         } catch (e) { console.warn("Firebase Storage unavailable:", e); }
-        window.FB = { db, ref, onValue, update, storageApi, ready: true };
+        window.FB = { db, ref, onValue, update, get, storageApi, ready: true };
         window.dispatchEvent(new CustomEvent("firebase-ready"));
     } catch (e) {
         console.error("Firebase init/auth failed:", e);
@@ -1116,6 +1116,30 @@ if (String(firebaseConfig.apiKey).startsWith("PASTE")) {
 }
 </script>
 
+<style id="xpFitScreen">
+html.xp-fit body{zoom:var(--xp-zoom,1)}
+.xp-box{max-height:94vh;overflow-y:auto}
+#xpZoomCtl{position:fixed;left:10px;bottom:10px;z-index:2147483001;display:flex;gap:4px;background:rgba(15,23,42,.8);border-radius:10px;padding:4px}
+#xpZoomCtl button{border:0;background:transparent;color:#fff;font-weight:800;font-size:13px;padding:4px 8px;cursor:pointer;border-radius:6px}
+#xpZoomCtl button:hover{background:rgba(255,255,255,.15)}
+@media print{#xpZoomCtl{display:none}}
+</style>
+<script id="xpFitScreenJs">
+(function(){
+  var KEY="xp_ui_zoom";
+  function auto(){var w=window.innerWidth,h=window.innerHeight;if(w<900)return 1;var z=Math.min(1,w/1600,h/950);return Math.max(.7,Math.round(z*100)/100);}
+  function get(){var v=parseFloat(localStorage.getItem(KEY));return isFinite(v)&&v>0?v:null;}
+  function apply(){var z=get()||auto();var r=document.documentElement;r.classList.add("xp-fit");r.style.setProperty("--xp-zoom",z);var l=document.getElementById("xpZoomVal");if(l)l.textContent=Math.round(z*100)+"%";}
+  window.xpZoomStep=function(d){var z=(get()||auto())+d;z=Math.min(1.3,Math.max(.6,Math.round(z*100)/100));localStorage.setItem(KEY,z);apply();};
+  window.xpZoomAuto=function(){localStorage.removeItem(KEY);apply();};
+  apply(); window.addEventListener("resize",apply);
+  document.addEventListener("DOMContentLoaded",function(){
+    var c=document.createElement("div");c.id="xpZoomCtl";c.title="حجم العرض";
+    c.innerHTML='<button type="button" onclick="xpZoomStep(-0.05)" aria-label="تصغير">−</button><button type="button" id="xpZoomVal" onclick="xpZoomAuto()" title="ضبط تلقائي"></button><button type="button" onclick="xpZoomStep(0.05)" aria-label="تكبير">+</button>';
+    document.body.appendChild(c);apply();
+  });
+})();
+</script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
 <div id="loginScreen">
@@ -2841,9 +2865,51 @@ function showOrderApprovalWhatsAppPrompt(orderId){
 function openEmployeeTaskWhatsApp(orderId){
     if(!hasPermission(PERMISSIONS.msgEmployeeTransfer)){alert("ليس لديك صلاحية إرسال رسالة تحويل المهمة للموظف.");return;}
     const o=orders.find(x=>String(x.id)===String(orderId)); if(!o)return;
-    const emp=employees.find(x=>String(x.id)===String(o.assignedToEmployeeId));
-    if(!emp){alert("لم يتم العثور على الموظف المسؤول عن المهمة.");return;}
-    openTrackedWhatsApp(orderId,"employeeTransfer",emp.phone,employeeTaskMessage(o,emp));
+    xpEmpPickOrderId=o.id;
+    let m=document.getElementById("xpEmpPickModal");
+    if(!m){
+        m=document.createElement("div"); m.id="xpEmpPickModal"; m.className="xp-modal";
+        m.innerHTML=`<div class="xp-box" style="max-width:520px">
+          <h3>💬 إرسال المهمة عبر واتساب</h3><div class="xp-sub" id="xpEmpPickSub"></div>
+          <input id="xpEmpPickSearch" type="text" placeholder="ابحث باسم الموظف أو القسم أو الجوال..." oninput="xpRenderEmpPick()" style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;margin-bottom:8px">
+          <div id="xpEmpPickList" style="max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px"></div>
+          <div class="xp-row" style="margin-top:12px"><button type="button" class="xp-btn gray" onclick="xpClose('xpEmpPickModal')">إغلاق</button></div>
+        </div>`;
+        m.addEventListener("click",e=>{if(e.target===m)xpClose("xpEmpPickModal");});
+        document.body.appendChild(m);
+    }
+    document.getElementById("xpEmpPickSub").textContent=`الفاتورة: ${o.inv||"-"} — العميل: ${o.customer||"-"} · اختر الموظف المراد إرسال الرسالة له`;
+    document.getElementById("xpEmpPickSearch").value="";
+    xpRenderEmpPick();
+    xpOpen("xpEmpPickModal");
+}
+var xpEmpPickOrderId=null;
+function xpEmpDeptName(d){const x=(departments||[]).find(z=>String(z.id)===String(d)||String(z.name)===String(d));return x?x.name:(d||"");}
+function xpRenderEmpPick(){
+    const o=orders.find(x=>String(x.id)===String(xpEmpPickOrderId)); const box=document.getElementById("xpEmpPickList"); if(!o||!box)return;
+    const q=String(document.getElementById("xpEmpPickSearch")?.value||"").trim().toLowerCase();
+    const assigned=String(o.assignedToEmployeeId||"");
+    let list=(employees||[]).slice().sort((a,b)=>(String(b.id)===assigned)-(String(a.id)===assigned)||String(a.name||"").localeCompare(String(b.name||""),"ar"));
+    if(q) list=list.filter(e=>[e.name,xpEmpDeptName(e.dept),e.phone].some(v=>String(v||"").toLowerCase().includes(q)));
+    if(!list.length){box.innerHTML=`<div class="text-center text-slate-400 text-sm py-6">لا يوجد موظفون مطابقون.</div>`;return;}
+    const sent=(o.whatsappMessages&&o.whatsappMessages.employeeTransferTo)||{};
+    box.innerHTML=list.map(e=>{
+        const ok=!!(typeof normalizeWhatsAppNumber==="function"?normalizeWhatsAppNumber(e.phone):e.phone)&&String(normalizeWhatsAppNumber(e.phone)).length>=10;
+        const isA=String(e.id)===assigned; const was=sent[String(e.id)];
+        return `<button type="button" ${ok?"":"disabled"} onclick="xpSendEmpTask('${esc(e.id)}')" style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:right;padding:10px 12px;border-radius:12px;border:1px solid ${isA?"#34d399":"#e2e8f0"};background:${isA?"#ecfdf5":"#fff"};cursor:${ok?"pointer":"not-allowed"};opacity:${ok?1:.55}">
+          <span style="min-width:0"><span style="display:block;font-weight:800;font-size:14px;color:#0f172a">${esc(e.name||"-")}${isA?` <span style="font-size:10px;background:#059669;color:#fff;border-radius:999px;padding:2px 8px;margin-right:4px">المسؤول الحالي</span>`:""}</span>
+          <span style="display:block;font-size:11px;color:#64748b;margin-top:2px">${esc(xpEmpDeptName(e.dept))}${e.phone?" · "+esc(e.phone):" · لا يوجد رقم جوال"}${was?" · ✓ أُرسلت "+esc(formatDateTime(was)):""}</span></span>
+          <span style="flex-shrink:0;background:${ok?"#059669":"#94a3b8"};color:#fff;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800">واتساب</span></button>`;
+    }).join("");
+}
+function xpSendEmpTask(empId){
+    const o=orders.find(x=>String(x.id)===String(xpEmpPickOrderId)); if(!o)return;
+    const emp=employees.find(x=>String(x.id)===String(empId)); if(!emp)return;
+    if(openTrackedWhatsApp(o.id,"employeeTransfer",emp.phone,employeeTaskMessage(o,emp))){
+        const t=getOrderMessageTracking(o); t.employeeTransferTo=t.employeeTransferTo||{}; t.employeeTransferTo[String(emp.id)]=new Date().toISOString();
+        if(t.employeeTransfer){t.employeeTransfer.toName=emp.name||"";}
+        saveOrders(); xpRenderEmpPick();
+    }
 }
 function openCustomerDeliveryWhatsApp(orderId){
     if(!hasPermission(PERMISSIONS.deliver)){alert("ليس لديك صلاحية إرسال رسالة التسليم النهائي للعميل.");return;}
@@ -3409,10 +3475,8 @@ async function renderExistingEditAttachments(orderId){
     const rows=[];
     for(const meta of metas){
         try{
-            const stored=meta.url?null:await getOrderAttachment(meta.id);
-            if(!meta.url&&!stored?.blob) continue;
-            let url=attachmentObjectUrls.get(String(meta.id));
-            if(!url){ url=meta.url||URL.createObjectURL(stored.blob); attachmentObjectUrls.set(String(meta.id),url); }
+            const url=await xpAttachmentUrl(meta);
+            if(!url){ rows.push(xpMissingAttachmentHtml(meta)); continue; }
             const type=String(meta.type||"").toLowerCase();
             const isImage=meta.kind==="image"||type.startsWith("image/");
             const isVideo=meta.kind==="video"||type.startsWith("video/");
@@ -3451,10 +3515,8 @@ async function showOrderAttachments(orderId){
     const groups={images:[],videos:[],audio:[],files:[]};
     for(const meta of metas){
         try{
-            const stored=meta.url?null:await getOrderAttachment(meta.id);
-            if(!meta.url&&!stored?.blob)continue;
-            const url=meta.url||URL.createObjectURL(stored.blob);
-            attachmentObjectUrls.set(String(meta.id),url);
+            const url=await xpAttachmentUrl(meta);
+            if(!url){ groups.files.push(xpMissingAttachmentHtml(meta)); continue; }
             const type=String(meta.type||"").toLowerCase();
             const isImage=meta.kind==="image" || type.startsWith("image/");
             const isVideo=meta.kind==="video" || type.startsWith("video/");
@@ -7253,14 +7315,23 @@ document.addEventListener("DOMContentLoaded", async ()=>{
 .xp-btn{flex:1;border:0;border-radius:10px;padding:10px;font-weight:800;font-size:14px;cursor:pointer;color:#fff}
 .xp-btn.main{background:#2563eb}.xp-btn.green{background:#059669}.xp-btn.gray{background:#e2e8f0;color:#334155}
 .xp-mini{border:0;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;cursor:pointer;margin:0 2px;color:#fff;background:#64748b}.xp-mini.amber{background:#d97706}.xp-mini.sky{background:#0284c7}.xp-mini.green{background:#059669}
+.xp-voice-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.xp-voice-btn{border:0;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:800;cursor:pointer;color:#fff;background:#059669}
+.xp-voice-btn.rec{background:#dc2626;animation:xpPulse 1s infinite}
+@keyframes xpPulse{50%{opacity:.7}}
+.xp-voice-status{font-size:12px;color:#64748b;font-weight:700}
+#xpVoicePreview audio,.xp-note-audio audio{width:100%;height:36px;margin-top:6px}
+.xp-voice-play{border:1px solid #7dd3fc;background:#fff;color:#0369a1;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;margin-top:4px}
 .xp-err{color:#dc2626;font-size:12px;margin-top:8px;min-height:16px}
 .xp-warn{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:8px;font-size:12px;margin-bottom:8px}
 </style>
 
 <div id="xpNoteModal" class="xp-modal"><div class="xp-box">
   <h3>📝 إضافة ملاحظة على الطلب</h3><div class="xp-sub" id="xpNoteSub"></div>
-  <label for="xpNoteText">الملاحظة</label><textarea id="xpNoteText" placeholder="اكتب ملاحظتك هنا..."></textarea>
-  <div class="xp-row"><button type="button" class="xp-btn gray" onclick="xpClose('xpNoteModal')">إلغاء</button><button type="button" class="xp-btn main" onclick="saveOrderNote()">حفظ الملاحظة</button></div>
+  <label for="xpNoteText">الملاحظة</label><textarea id="xpNoteText" placeholder="اكتب ملاحظتك هنا... أو سجّل ملاحظة صوتية"></textarea>
+  <div class="xp-voice-row"><button type="button" id="xpVoiceBtn" class="xp-voice-btn" onclick="xpToggleVoiceNote()">🎙️ تسجيل ملاحظة صوتية</button><span id="xpVoiceStatus" class="xp-voice-status"></span></div>
+  <div id="xpVoicePreview"></div>
+  <div class="xp-row"><button type="button" class="xp-btn gray" onclick="xpVoiceReset();xpClose('xpNoteModal')">إلغاء</button><button type="button" id="xpNoteSaveBtn" class="xp-btn main" onclick="saveOrderNote()">حفظ الملاحظة</button></div>
 </div></div>
 
 <div id="xpPwModal" class="xp-modal"><div class="xp-box">
@@ -7315,19 +7386,65 @@ function xpInjectHistoryActions(orderId){
 function xpActor(){var a=loggedInAccount||{};return {by:a.name||a.username||'غير معروف',username:a.username||''};}
 
 /* ---------- المرفقات السحابية (Firebase Storage) ---------- */
-function xpCloudReady(){return !!(window.FB&&window.FB.storageApi);}
+function xpCloudReady(){return !!(window.FB&&window.FB.ready);}
 function xpExt(name){var s=String(name||'');var d=s.lastIndexOf('.');var e=d>0?s.slice(d+1).replace(/[^A-Za-z0-9]/g,'').slice(0,8):'';return e?'.'+e:'';}
+/* رفع احتياطي إلى Realtime Database (يعمل بدون تفعيل Storage / بدون خطة Blaze) */
+var XP_CHUNK=700000, XP_RTDB_MAX=25*1024*1024;
+function xpBlobToB64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var x=String(r.result||'');res(x.slice(x.indexOf(',')+1));};r.onerror=function(){rej(r.error);};r.readAsDataURL(blob);});}
+async function xpRtdbUpload(key,file){
+  if((file.size||0)>XP_RTDB_MAX)throw new Error('الملف أكبر من 25MB');
+  var b64=await xpBlobToB64(file), n=Math.max(1,Math.ceil(b64.length/XP_CHUNK));
+  for(var i=0;i<n;i++){var u={};u['files/'+key+'/c/'+i]=b64.slice(i*XP_CHUNK,(i+1)*XP_CHUNK);await window.FB.update(window.FB.ref(window.FB.db),u);}
+  var m={};m['files/'+key+'/meta']={type:file.type||'',size:file.size||0,n:n,at:Date.now()};
+  await window.FB.update(window.FB.ref(window.FB.db),m);
+}
+async function xpRtdbDownload(key,fallbackType){
+  var ms=await window.FB.get(window.FB.ref(window.FB.db,'files/'+key+'/meta'));var mm=ms&&ms.val();if(!mm)return null;
+  var parts=[];for(var i=0;i<(mm.n||1);i++){var cs=await window.FB.get(window.FB.ref(window.FB.db,'files/'+key+'/c/'+i));parts.push((cs&&cs.val())||'');}
+  var bin=atob(parts.join('')),len=bin.length,bytes=new Uint8Array(len);for(var j=0;j<len;j++)bytes[j]=bin.charCodeAt(j);
+  return new Blob([bytes],{type:mm.type||fallbackType||'application/octet-stream'});
+}
 async function cloudUploadAttachment(meta,file){
   if(!xpCloudReady())return null;
   var ord=String(meta.orderId||'x').replace(/[^A-Za-z0-9_-]/g,'_');
   var mid=String(meta.id).replace(/[^A-Za-z0-9_-]/g,'_');
-  var path='attachments/'+ord+'/'+mid+'-'+Date.now()+xpExt(file.name);
-  var url=await window.FB.storageApi.upload(path,file,file.type);
-  return {path:path,url:url};
+  var stamp=Date.now();
+  if(window.FB.storageApi){
+    try{
+      var path='attachments/'+ord+'/'+mid+'-'+stamp+xpExt(file.name);
+      var url=await window.FB.storageApi.upload(path,file,file.type);
+      return {path:path,url:url};
+    }catch(e){console.warn('Storage upload failed, using Realtime Database fallback',e);}
+  }
+  var key=mid+'-'+stamp;
+  await xpRtdbUpload(key,file);
+  return {path:'rtdb:'+key,url:null};
 }
 async function cloudDeleteAttachment(path){
   if(!path||!xpCloudReady())return;
+  if(String(path).indexOf('rtdb:')===0){var u={};u['files/'+String(path).slice(5)]=null;try{await window.FB.update(window.FB.ref(window.FB.db),u);}catch(e){console.warn('cloud delete failed',e);}return;}
+  if(!window.FB.storageApi)return;
   try{await window.FB.storageApi.remove(path);}catch(e){console.warn('cloud delete failed',e);}
+}
+/* إرجاع رابط عرض المرفق: سحابة Storage ← نسخة الجهاز ← Realtime Database */
+async function xpAttachmentUrl(meta){
+  if(!meta)return null;
+  if(meta.url)return meta.url;
+  var id=String(meta.id), cached=attachmentObjectUrls.get(id); if(cached)return cached;
+  try{var st=await getOrderAttachment(meta.id);if(st&&st.blob){var u=URL.createObjectURL(st.blob);attachmentObjectUrls.set(id,u);return u;}}catch(e){}
+  if(meta.path&&String(meta.path).indexOf('rtdb:')===0&&xpCloudReady()){
+    try{
+      var blob=await xpRtdbDownload(String(meta.path).slice(5),meta.type);
+      if(blob){
+        try{var db=await openAttachmentsDB();var tx=db.transaction(ATTACHMENTS_STORE,'readwrite');tx.objectStore(ATTACHMENTS_STORE).put({id:meta.id,orderId:meta.orderId||'',name:meta.name||'',type:meta.type||blob.type,size:meta.size||blob.size,kind:meta.kind||'',createdAt:meta.createdAt||'',blob:blob});tx.oncomplete=function(){db.close();};}catch(_){}
+        var u2=URL.createObjectURL(blob);attachmentObjectUrls.set(id,u2);return u2;
+      }
+    }catch(e){console.warn('RTDB download failed',e);}
+  }
+  return null;
+}
+function xpMissingAttachmentHtml(meta){
+  return '<div class="border border-amber-300 rounded-xl p-3 bg-amber-50 text-amber-900 text-xs leading-6"><div class="font-extrabold mb-1">⚠️ '+esc(meta&&meta.name||'مرفق')+'</div>هذا المرفق محفوظ على الجهاز الذي أُضيف منه ولم يُرفع للسحابة بعد. افتح النظام على ذلك الجهاز وسجّل الدخول، وسيتم رفعه تلقائياً خلال دقيقة.</div>';
 }
 async function xpMaybeCompressImage(file){
   try{
@@ -7351,7 +7468,7 @@ async function xpMigrateLocalAttachments(){
     for(var oi=0;oi<orders.length;oi++){
       var o=orders[oi], metas=Array.isArray(o.attachments)?o.attachments:[];
       for(var mi=0;mi<metas.length;mi++){
-        var meta=metas[mi]; if(meta.url)continue;
+        var meta=metas[mi]; if(meta.url||meta.path)continue;
         var stored=null; try{stored=await getOrderAttachment(meta.id);}catch(e){}
         if(!stored||!stored.blob)continue;
         try{
@@ -7359,6 +7476,13 @@ async function xpMigrateLocalAttachments(){
           var up=await cloudUploadAttachment({id:meta.id,orderId:o.id,name:meta.name},f);
           if(up){meta.url=up.url;meta.path=up.path;changed=true;}
         }catch(e){console.warn('migrate attachment failed',meta.id,e);}
+      }
+      var nts=Array.isArray(o.notes)?o.notes:[];
+      for(var ni=0;ni<nts.length;ni++){
+        var na=nts[ni]&&nts[ni].audio; if(!na||na.url||na.path)continue;
+        var sa=null; try{sa=await getOrderAttachment(na.id);}catch(e){}
+        if(!sa||!sa.blob)continue;
+        try{var fa=new File([sa.blob],na.name||'voice-note',{type:na.type||sa.blob.type||''});var ua=await cloudUploadAttachment({id:na.id,orderId:o.id,name:na.name},fa);if(ua){na.url=ua.url;na.path=ua.path;changed=true;}}catch(e){console.warn('migrate voice note failed',e);}
       }
     }
     if(changed)saveOrders();
@@ -7368,12 +7492,58 @@ setInterval(function(){try{xpMigrateLocalAttachments();}catch(e){}},45000);
 
 /* ---------- ملاحظات الموظفين ---------- */
 var xpNoteOrderId=null;
+function xpNoteAudioHtml(o,n){
+  if(!n||!n.audio)return '';
+  var a=n.audio;
+  if(a.url)return '<div class="xp-note-audio"><audio controls preload="none" src="'+esc(a.url)+'"></audio></div>';
+  return '<div class="xp-note-audio" data-xp-note="'+esc(n.id)+'"><button type="button" class="xp-voice-play" onclick="xpPlayNoteAudio(this,\''+esc(o.id)+'\',\''+esc(n.id)+'\')">▶ تشغيل الملاحظة الصوتية'+(a.dur?' ('+a.dur+' ث)':'')+'</button></div>';
+}
+async function xpPlayNoteAudio(btn,orderId,noteId){
+  var o=orders.find(function(x){return String(x.id)===String(orderId);});if(!o)return;
+  var n=(o.notes||[]).find(function(x){return String(x.id)===String(noteId);});if(!n||!n.audio)return;
+  btn.disabled=true;btn.textContent='جاري التحميل...';
+  var url=await xpAttachmentUrl(n.audio);
+  var box=btn.parentNode;
+  if(!url){box.innerHTML='<div class="text-[11px] text-amber-700 font-bold">⚠️ التسجيل لم يُرفع للسحابة بعد من الجهاز الذي سُجّل منه.</div>';return;}
+  box.innerHTML='<audio controls autoplay src="'+url+'"></audio>';
+}
 function orderNotesHtml(o){
   var notes=Array.isArray(o&&o.notes)?o.notes:[]; if(!notes.length)return '';
   var items=notes.slice().reverse().map(function(n){
-    return '<div class="py-1 border-b border-sky-100"><div class="text-[10px] text-sky-700 font-bold">'+esc(n.by||'')+(n.stage?' · '+esc(n.stage):'')+' · '+formatDateTime(n.at)+'</div><div class="whitespace-pre-wrap break-words">'+esc(n.text)+'</div></div>';
+    return '<div class="py-1 border-b border-sky-100"><div class="text-[10px] text-sky-700 font-bold">'+esc(n.by||'')+(n.stage?' · '+esc(n.stage):'')+' · '+formatDateTime(n.at)+'</div>'+(n.text?'<div class="whitespace-pre-wrap break-words">'+esc(n.text)+'</div>':'')+xpNoteAudioHtml(o,n)+'</div>';
   }).join('');
   return '<div class="xp-notes mt-2 rounded-lg border border-sky-200 bg-sky-50 p-2 text-xs text-sky-900"><div class="font-extrabold mb-1">📝 ملاحظات الموظفين ('+notes.length+')</div>'+items+'</div>';
+}
+/* تسجيل الملاحظة الصوتية */
+var xpVoiceRec=null,xpVoiceChunks=[],xpVoiceBlob=null,xpVoiceStart=0,xpVoiceDur=0,xpVoiceTimer=null;
+function xpVoiceReset(){
+  if(xpVoiceRec){try{xpVoiceRec.onstop=null;xpVoiceRec.stop();}catch(e){}try{xpVoiceRec.stream.getTracks().forEach(function(t){t.stop();});}catch(e){}}
+  xpVoiceRec=null;xpVoiceChunks=[];xpVoiceBlob=null;xpVoiceDur=0;clearInterval(xpVoiceTimer);
+  var b=document.getElementById('xpVoiceBtn');if(b){b.classList.remove('rec');b.textContent='🎙️ تسجيل ملاحظة صوتية';}
+  var st=document.getElementById('xpVoiceStatus');if(st)st.textContent='';
+  var pv=document.getElementById('xpVoicePreview');if(pv)pv.innerHTML='';
+}
+async function xpToggleVoiceNote(){
+  var b=document.getElementById('xpVoiceBtn'),st=document.getElementById('xpVoiceStatus');
+  if(xpVoiceRec){xpVoiceRec.stop();return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){alert('التسجيل الصوتي غير مدعوم في هذا المتصفح أو يحتاج إلى فتح الصفحة عبر HTTPS.');return;}
+  var stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){alert('لم يتم السماح باستخدام الميكروفون.');return;}
+  var mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(function(m){try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;}})||'';
+  var rec=mime?new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:32000}):new MediaRecorder(stream);
+  xpVoiceChunks=[];xpVoiceBlob=null;
+  rec.ondataavailable=function(e){if(e.data&&e.data.size)xpVoiceChunks.push(e.data);};
+  rec.onstop=function(){
+    clearInterval(xpVoiceTimer);stream.getTracks().forEach(function(t){t.stop();});
+    xpVoiceDur=Math.max(1,Math.round((Date.now()-xpVoiceStart)/1000));
+    xpVoiceBlob=new Blob(xpVoiceChunks,{type:rec.mimeType||mime||'audio/webm'});xpVoiceRec=null;
+    b.classList.remove('rec');b.textContent='🎙️ إعادة التسجيل';
+    st.textContent='تسجيل جاهز ('+xpVoiceDur+' ث)';
+    document.getElementById('xpVoicePreview').innerHTML='<audio controls src="'+URL.createObjectURL(xpVoiceBlob)+'"></audio><button type="button" class="xp-voice-play" style="color:#dc2626;border-color:#fca5a5" onclick="xpVoiceReset()">حذف التسجيل</button>';
+  };
+  xpVoiceRec=rec;xpVoiceStart=Date.now();rec.start();
+  b.classList.add('rec');b.textContent='⏹ إيقاف التسجيل';
+  document.getElementById('xpVoicePreview').innerHTML='';
+  xpVoiceTimer=setInterval(function(){var t=Math.round((Date.now()-xpVoiceStart)/1000);st.textContent='جاري التسجيل... '+t+' ث';if(t>=300)rec.stop();},500);
 }
 function openAddNoteModal(orderId){
   if(!loggedInAccount)return;
@@ -7382,16 +7552,33 @@ function openAddNoteModal(orderId){
   xpNoteOrderId=o.id;
   document.getElementById('xpNoteSub').textContent='الفاتورة: '+(o.inv||'-')+' — العميل: '+(o.customer||'-');
   document.getElementById('xpNoteText').value='';
+  xpVoiceReset();
   xpOpen('xpNoteModal');
   setTimeout(function(){var t=document.getElementById('xpNoteText');if(t)t.focus();},60);
 }
-function saveOrderNote(){
+async function saveOrderNote(){
   var o=orders.find(function(x){return String(x.id)===String(xpNoteOrderId);}); if(!o)return;
   var text=document.getElementById('xpNoteText').value.trim();
-  if(!text){alert('اكتب الملاحظة أولاً.');return;}
+  if(xpVoiceRec){alert('أوقف التسجيل الصوتي أولاً.');return;}
+  if(!text&&!xpVoiceBlob){alert('اكتب الملاحظة أو سجّل ملاحظة صوتية أولاً.');return;}
+  var btn=document.getElementById('xpNoteSaveBtn'); if(btn){btn.disabled=true;btn.textContent='جاري الحفظ...';}
+  var audio=null;
+  try{
+    if(xpVoiceBlob){
+      var ext=/mp4/.test(xpVoiceBlob.type)?'.m4a':/ogg/.test(xpVoiceBlob.type)?'.ogg':'.webm';
+      var f=new File([xpVoiceBlob],'voice-note-'+Date.now()+ext,{type:xpVoiceBlob.type});
+      var m=await saveOrderAttachment(o.id,f,'audio');
+      audio={id:m.id,orderId:m.orderId,name:m.name,type:m.type,size:m.size,kind:'audio',url:m.url||null,path:m.path||null,dur:xpVoiceDur};
+    }
+  }catch(e){console.error(e);alert('تعذر حفظ التسجيل الصوتي.');if(btn){btn.disabled=false;btn.textContent='حفظ الملاحظة';}return;}
+  if(btn){btn.disabled=false;btn.textContent='حفظ الملاحظة';}
+  o=orders.find(function(x){return String(x.id)===String(xpNoteOrderId);})||o;
   if(!Array.isArray(o.notes))o.notes=[];
   var act=xpActor(), now=new Date().toISOString();
-  o.notes.push({id:'N-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),text:text,by:act.by,username:act.username,stage:o.status||'',at:now});
+  var note={id:'N-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),text:text,by:act.by,username:act.username,stage:o.status||'',at:now};
+  if(audio)note.audio=audio;
+  o.notes.push(note);
+  xpVoiceReset();
   o.lastUpdated=now;
   saveOrders(); xpClose('xpNoteModal');
   var det=document.getElementById('taskDetailsModal');
