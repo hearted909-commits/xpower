@@ -16,3 +16,11 @@ B) GitHub
 C) First run
  - Open the site on the device that holds the existing data, log in once:
    old local attachments are uploaded to the cloud automatically in the background.
+
+D) Update (Dec 2026)
+ - Attachments: if Firebase Storage is not enabled, files are uploaded to Realtime Database
+   automatically (path files/), so they open on all devices. Max 25MB per file.
+   Old attachments that exist only on the original device are uploaded when that device logs in.
+ - Voice notes inside "Add note".
+ - WhatsApp task message: choose any employee from a list.
+ - Fit-to-screen: automatic zoom + manual (- / % / +) control at bottom-left.
