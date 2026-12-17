@@ -2910,6 +2910,7 @@ function openEmployeeTaskWhatsApp(orderId){
     document.getElementById("xpEmpPickSub").textContent=`الفاتورة: ${o.inv||"-"} — العميل: ${o.customer||"-"} · اختر الموظف المراد إرسال الرسالة له`;
     document.getElementById("xpEmpPickSearch").value="";
     xpRenderEmpPick();
+    document.getElementById("xpEmpPickModal").style.setProperty("z-index","100010","important"); // فوق نافذة تفاصيل الطلب
     xpOpen("xpEmpPickModal");
 }
 var xpEmpPickOrderId=null;
