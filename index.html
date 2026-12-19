@@ -1488,6 +1488,51 @@ if (String(firebaseConfig.apiKey).startsWith("PASTE")) {
 #newOrderModal #orderForm .nfPane1{align-content:space-evenly!important;row-gap:.5rem!important}
 #newOrderModal #orderForm #orderCameraBtn{height:36px!important}
 #newOrderModal #orderForm #recordOrderAudioBtn{height:30px!important}
+
+/* v88: خانة اسم العميل أعرض (ثلاثي/رباعي) بدون تغيير حجم البطاقة */
+#newOrderModal #orderForm .nfPane1>div:has(#custName){order:4!important;grid-column:span 4!important}
+#newOrderModal #orderForm .nfPane1>div:has(#custPhone){order:5!important;grid-column:span 2!important}
+#newOrderModal #orderForm .nfPane1>div:has(#deliveryAfterDays){order:8!important;grid-column:span 2!important}
+#newOrderModal #orderForm .nfPane1>div:has(#deliveryDate){order:9!important;grid-column:span 4!important}
+#newOrderModal #orderForm .nfPane1>div:has(#itemDetails){order:10!important;grid-column:span 6!important}
+#newOrderModal #orderForm .nfPane1>div:has(#customerHistoryTitle){order:11!important}
+#newOrderModal .nfPane1 #custName{text-align:right!important;padding:0 .6rem!important;font-size:14px!important}
+#newOrderModal .nfPane1 #itemDetails{text-align:right!important;padding:0 .6rem!important}
+#newOrderModal .nfPane1 #custPhone{font-size:13px!important;padding:0 .2rem!important}
+
+/* v89: عناوين الحقول واضحة وغير مقصوصة + تنسيق الحقول */
+#newOrderModal #orderForm .nfPane1 label,#newOrderModal #orderForm .nfPane1>.nfMoney label{
+  height:auto!important;min-height:22px;line-height:1.7!important;padding:2px 2px 3px!important;margin:0 0 4px!important;
+  overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;
+  font-size:13px!important;font-weight:800!important;color:#0f172a!important;text-align:right!important}
+#newOrderModal #orderForm .nfPane1 label .text-red-500,#newOrderModal #orderForm .nfPane1 label span{color:#dc2626!important}
+#newOrderModal #orderForm .nfPane1,#newOrderModal #orderForm .nfPane1>.nfMoney{row-gap:.55rem!important}
+#newOrderModal #orderForm .nfPane1 input:not([type=file]):not([type=checkbox]){height:40px!important;font-size:14.5px!important;border:1.5px solid #94a3b8!important;border-radius:10px!important;background:#fff!important}
+#newOrderModal #orderForm .nfPane1 #custName,#newOrderModal #orderForm .nfPane1 #itemDetails{text-align:right!important;padding:0 .7rem!important}
+#newOrderModal #orderForm .nfPane1 #custPhone,#newOrderModal #orderForm .nfPane1 #totalAmount,#newOrderModal #orderForm .nfPane1 #paidAmount,#newOrderModal #orderForm .nfPane1 #remainingAmount{text-align:center!important}
+#newOrderModal #orderForm .nfPane1 input:focus{border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.15)!important}
+#newOrderModal #orderForm .nfPane1>.nfMoney>div{padding:0!important}
+
+/* v90: توحيد شكل الحقول والعناوين في نموذج الطلب */
+#newOrderModal #orderForm .nfPane1 label,#newOrderModal #orderForm .nfPane1>.nfMoney>div label,#newOrderModal #orderForm .nfPane1>div:has(#totalAmount) label,#newOrderModal #orderForm .nfPane1>div:has(#paidAmount) label,#newOrderModal #orderForm .nfPane1>div:has(#remainingAmount) label{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:3px;
+  height:24px!important;min-height:24px!important;line-height:1!important;padding:0 2px!important;margin:0 0 5px!important;
+  font-size:13px!important;font-weight:800!important;color:#1e293b!important;text-align:right!important;white-space:nowrap!important;overflow:visible!important}
+#newOrderModal #orderForm .nfPane1 input:not([type=file]):not([type=checkbox]){
+  height:42px!important;font-size:15px!important;font-weight:700!important;color:#0f172a!important;
+  background:#fff!important;border:1.5px solid #cbd5e1!important;border-radius:12px!important;
+  box-shadow:0 1px 2px rgba(15,23,42,.06) inset!important;transition:border-color .15s,box-shadow .15s}
+#newOrderModal #orderForm .nfPane1 input:hover{border-color:#94a3b8!important}
+#newOrderModal #orderForm .nfPane1 input:focus{border-color:#b08d4a!important;box-shadow:0 0 0 3px rgba(176,141,74,.22)!important;outline:none!important}
+#newOrderModal #orderForm .nfPane1 input::placeholder{color:#94a3b8!important;font-weight:500!important;font-size:13px!important}
+#newOrderModal #orderForm .nfPane1 #invNum,#newOrderModal #orderForm .nfPane1 #remainingAmount{background:#f1f5f9!important;border-color:#e2e8f0!important}
+#newOrderModal #orderForm .nfPane1 #remainingAmount{color:#dc2626!important}
+#newOrderModal #orderForm .nfPane1 #invNum{color:#1e3a8a!important}
+#newOrderModal #orderForm .nfPane1 input[type=number]{-moz-appearance:textfield;appearance:textfield}
+#newOrderModal #orderForm .nfPane1 input[type=number]::-webkit-outer-spin-button,#newOrderModal #orderForm .nfPane1 input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#newOrderModal #orderForm .nfPane1 #deliveryDate{text-align:center!important;font-size:14px!important;padding:0 .6rem!important}
+#newOrderModal #orderForm .nfPane1 #deliveryAfterDays{background:#fffaf0!important}
+#newOrderModal #orderForm .nfPane1 #deliveryDateText{display:inline-block!important;margin-top:5px!important;padding:2px 10px;border-radius:999px;background:#f5ecd7;color:#6b4e16!important;font-size:12px!important;font-weight:800!important}
 </style>
 <style>.xp-row-sum{list-style:none}.xp-row-sum::-webkit-details-marker{display:none}.xp-row .group[open]>.xp-row-sum{background:#f8fafc}</style><style id="xp-tbl-css">
 .xp-tbl-wrap{overflow:auto;max-height:65vh;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
@@ -3227,14 +3272,50 @@ function openCustomerOrderWhatsApp(orderId){
     openTrackedWhatsApp(orderId,"customerApproval",o.phone,customerOrderMessage(o));
 }
 
+function printOrderLabel(orderId){
+  const o=orders.find(x=>String(x.id)===String(orderId));
+  if(!o){alert("تعذر العثور على الطلب للطباعة.");return;}
+  const inv=esc(String(o.inv||"-"));
+  const ref=String(o.referenceNumber||"").trim();
+  const name=esc(String(o.customer||"-"));
+  const html='<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>طباعة رقم الطلب</title><style>'
+   +'@page{size:2in 1in;margin:0}'
+   +'*{box-sizing:border-box;margin:0;padding:0}'
+   +'html,body{width:2in;height:1in;background:#fff;color:#000;font-family:Tahoma,"Segoe UI",Arial,sans-serif}'
+   +'body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.05in .08in;overflow:hidden}'
+   +'.lb{font-size:9px;font-weight:700;line-height:1}'
+   +'.inv{font-size:28px;font-weight:900;line-height:1.05;direction:ltr}'
+   +'.ref{font-size:13px;font-weight:800;line-height:1.2;direction:ltr;margin-top:1px}'
+   +'.nm{width:100%;font-size:14px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;margin-top:2px}'
+   +'</style></head><body>'
+   +'<div class="lb">رقم الفاتورة</div><div class="inv">'+inv+'</div>'
+   +(ref?'<div class="ref">المرجع: '+esc(ref)+'</div>':'')
+   +'<div class="nm" id="nm">'+name+'</div>'
+   +'</body></html>';
+  document.getElementById("orderLabelPrintFrame")?.remove();
+  const fr=document.createElement("iframe");
+  fr.id="orderLabelPrintFrame";
+  fr.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+  document.body.appendChild(fr);
+  const d=fr.contentWindow.document;
+  d.open();d.write(html);d.close();
+  setTimeout(()=>{
+    try{
+      const nm=d.getElementById("nm");
+      let fs=14;
+      while(nm&&nm.scrollWidth>nm.clientWidth&&fs>7){fs-=.5;nm.style.fontSize=fs+"px";}
+      fr.contentWindow.focus();fr.contentWindow.print();
+    }catch(err){console.error(err);alert("تعذر فتح نافذة الطباعة.");}
+    setTimeout(()=>fr.remove(),60000);
+  },250);
+}
 function showOrderApprovalWhatsAppPrompt(orderId){
 const order=orders.find(x=>String(x.id)===String(orderId));
 if(!order) return;
 const canCust=hasPermission(PERMISSIONS.msgCustomerApproval);
 const emp=order.assignedToEmployeeId?employees.find(e=>String(e.id)===String(order.assignedToEmployeeId)):null;
 const canEmp=!!emp&&hasPermission(PERMISSIONS.msgEmployeeTransfer);
-if(!canCust&&!canEmp) return;
-    document.getElementById("orderApprovalWhatsAppPrompt")?.remove();
+document.getElementById("orderApprovalWhatsAppPrompt")?.remove();
     const overlay=document.createElement("div");
     overlay.id="orderApprovalWhatsAppPrompt";
     overlay.className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 p-4";
@@ -3242,7 +3323,8 @@ if(!canCust&&!canEmp) return;
       <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl text-center" dir="rtl">
         <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-700 text-2xl">✓</div>
         <h3 class="text-lg font-extrabold text-slate-800 mb-2">تم حفظ واعتماد الطلب بنجاح</h3>
-        <p class="text-sm text-slate-600 mb-5">${canCust?"هل ترغب في إرسال رسالة واتساب؟":`تم توجيه الطلب إلى ${esc(emp?.name||"")}. هل ترغب في إرسال رسالة واتساب له؟`}</p>
+        <p class="text-sm text-slate-600 mb-5">${(!canCust&&!canEmp)?"يمكنك طباعة رقم الطلب الآن.":canCust?"هل ترغب في إرسال رسالة واتساب؟":`تم توجيه الطلب إلى ${esc(emp?.name||"")}. هل ترغب في إرسال رسالة واتساب له؟`}</p>
+        <button type="button" id="printOrderLabelNow" class="mb-2 w-full rounded-lg bg-slate-800 hover:bg-slate-900 px-4 py-3 text-sm font-bold text-white">🖨️ طباعة رقم الطلب</button>
         <div class="flex flex-col sm:flex-row gap-2">
           ${canCust?`<button type="button" id="sendOrderApprovalWhatsAppNow" class="flex-1 rounded-lg bg-green-600 hover:bg-green-700 px-4 py-3 text-sm font-bold text-white">إرسال رسالة للعميل</button>`:""}
 ${canEmp?`<button type="button" id="sendOrderEmployeeWhatsAppNow" class="flex-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 px-4 py-3 text-sm font-bold text-white">إرسال رسالة إلى ${esc(emp.name||"الموظف")}</button>`:""}
@@ -3250,7 +3332,8 @@ ${canEmp?`<button type="button" id="sendOrderEmployeeWhatsAppNow" class="flex-1 
         </div>
       </div>`;
     document.body.appendChild(overlay);
-    overlay.querySelector("#sendOrderApprovalWhatsAppNow")?.addEventListener("click",()=>{
+    overlay.querySelector("#printOrderLabelNow")?.addEventListener("click",()=>printOrderLabel(orderId));
+overlay.querySelector("#sendOrderApprovalWhatsAppNow")?.addEventListener("click",()=>{
 openCustomerOrderWhatsApp(orderId); // تبقى النافذة مفتوحة لإرسال رسالة الموظف أيضاً
 });
 overlay.querySelector("#sendOrderEmployeeWhatsAppNow")?.addEventListener("click",()=>{
