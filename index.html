@@ -1609,13 +1609,13 @@ if (String(firebaseConfig.apiKey).startsWith("PASTE")) {
     <main class="max-w-7xl mx-auto p-4 md:p-6">
         <section id="receptionScreen" class="space-y-6">
             <div class="overflow-x-auto pb-2 stats-row-scroll"><div class="grid grid-cols-5 gap-3 min-w-[960px] stats-row-single">
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+                <div id="totalOrdersCard" onclick="showAllOrdersModal()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')showAllOrdersModal()" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 transition">
                     <div class="flex items-center gap-3">
                         <div>
                             <p class="text-xs font-semibold text-slate-500">إجمالي الطلبات</p>
                             <h4 class="text-2xl font-bold text-slate-800" id="statTotal">0</h4>
                         </div>
-                        <button type="button" onclick="searchOrderFromDashboard()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+                        <button type="button" onclick="event.stopPropagation();showAllOrdersModal(true)" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm whitespace-nowrap">
                             <i data-lucide="search" class="w-4 h-4"></i>
                             بحث عن الطلب
                         </button>
@@ -1648,7 +1648,9 @@ if (String(firebaseConfig.apiKey).startsWith("PASTE")) {
                     <div class="bg-violet-100 text-violet-600 p-2.5 rounded-lg"><i data-lucide="wallet" class="w-6 h-6"></i></div>
                 </div>
             </div></div>
-            <div class="flex justify-start">
+            
+
+<div class="flex justify-start">
                 <button type="button" id="openNewOrderBtn" onclick="openNewOrderModal()" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-sm">
                     <i data-lucide="plus-circle" class="w-5 h-5"></i> طلب جديد
                 </button>
@@ -1839,6 +1841,29 @@ if (String(firebaseConfig.apiKey).startsWith("PASTE")) {
             </div>
             <div id="employeeTaskList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
+        <section id="mgrDash" class="space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200">
+ <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-5 h-5 text-blue-600"></i> لوحة المدير: التقارير والمؤشرات</h3>
+ <div class="flex flex-wrap items-center gap-2 text-xs">
+  <select id="mgrPeriod" onchange="renderMgrDash()" class="p-2 border border-slate-300 rounded-lg bg-slate-50 font-bold"><option value="1">اليوم</option><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="90">آخر 90 يوم</option><option value="0">الكل</option></select>
+  <select id="mgrDept" onchange="renderMgrDash()" class="p-2 border border-slate-300 rounded-lg bg-slate-50 font-bold"><option value="">كل الأقسام</option></select>
+  <button type="button" onclick="mgrExportCSV()" class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-bold">تصدير Excel/CSV</button>
+  <button type="button" onclick="mgrPrint()" class="px-3 py-2 rounded-lg bg-slate-800 text-white font-bold">طباعة / PDF</button>
+ </div>
+</div>
+<div id="mgrKpis" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+ <div class="bg-white p-4 rounded-xl border border-slate-200 lg:col-span-2"><h4 class="text-sm font-bold text-slate-700 mb-2">الطلبات الجديدة والمسلّمة يومياً</h4><div id="mgrLine"></div></div>
+ <div class="bg-white p-4 rounded-xl border border-slate-200"><h4 class="text-sm font-bold text-slate-700 mb-2">توزيع الطلبات حسب المرحلة</h4><div id="mgrDonut"></div></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+ <div class="bg-white p-4 rounded-xl border border-slate-200"><h4 class="text-sm font-bold text-slate-700 mb-2">الطلبات المفتوحة لكل قسم</h4><div id="mgrDeptBars"></div></div>
+ <div class="bg-white p-4 rounded-xl border border-slate-200"><h4 class="text-sm font-bold text-slate-700 mb-2">الإيرادات الشهرية (المحصّل / المتبقي)</h4><div id="mgrMonths"></div></div>
+ <div class="bg-white p-4 rounded-xl border border-slate-200"><h4 class="text-sm font-bold text-slate-700 mb-2">الطلبات المتأخرة عن موعد التسليم</h4><div id="mgrLate" class="space-y-1 max-h-64 overflow-y-auto text-xs"></div></div>
+</div>
+<div class="bg-white p-4 rounded-xl border border-slate-200 overflow-x-auto"><h4 class="text-sm font-bold text-slate-700 mb-2">أداء الموظفين</h4><div id="mgrEmps"></div></div>
+<div class="bg-white p-4 rounded-xl border border-slate-200 overflow-x-auto"><h4 class="text-sm font-bold text-slate-700 mb-2">أعلى العملاء بمبالغ متبقية</h4><div id="mgrDebt"></div></div>
+</section>
     </main>
     <div id="womenOrdersModal" class="fixed inset-0 bg-black/50 hidden z-[60] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl shadow-xl w-full max-w-6xl max-h-[90vh] overflow-hidden">
@@ -4379,6 +4404,7 @@ async function createOrder(e){
     })), ...selectedVideos.map(file=>({file,kind:"video"})), ...pendingNewAudioFiles.map(item=>({file:item.file,kind:"audio"}))];
 
     order.attachments=[];
+    try{const _cm=window.xpTakeCustomDraft&&window.xpTakeCustomDraft();if(_cm)order.customMeasurements=_cm;}catch(_e){}
     orders.unshift(order);
     reserveInvoiceNumberAfterCreate(invoice);
     saveOrders();
@@ -5375,7 +5401,7 @@ function xpOpenRunCard(id,arch){
     if(!ov){ov=document.createElement("div");ov.id="xpRunCardOv";document.body.appendChild(ov);
         ov.addEventListener("click",e=>{
             if(e.target===ov||e.target.closest(".xp-run-x"))xpCloseRunCard();
-            else if(e.target.closest("button[onclick]")&&!e.target.closest(".xp-voice-play,.xp-note-audio,.xp-print-btn"))setTimeout(xpCloseRunCard,0);
+            else if(e.target.closest("button[onclick]")&&!e.target.closest(".xp-voice-play,.xp-note-audio,.xp-print-btn"))setTimeout(function(){xpCloseRunCard();document.getElementById("allOrdersModal")?.remove();document.getElementById("orderSearchResultsModal")?.remove();},0);
         });
         document.addEventListener("keydown",e=>{if(e.key==="Escape")xpCloseRunCard();});
     }
@@ -5405,14 +5431,14 @@ function renderStatusOrdersModal(listId, subtitleId, modalId, items, titleText, 
           <input id="deliveredArchiveSearch" type="search" placeholder="اكتب اسم العميل أو رقم الفاتورة أو رقم الجوال أو رقم الطلب..." oninput="filterDeliveredArchive(this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-300 focus:border-blue-400">
           <div id="deliveredArchiveSearchCount" class="text-xs text-slate-500 mt-2">عدد الطلبات: ${items.length}</div>
         </div>
-        <div id="deliveredArchiveCards" class="xp-tbl-host"><div class="xp-tbl-wrap"><table class="xp-tbl"><thead><tr><th>#</th><th>رقم الطلب</th><th>العميل</th><th>الجوال</th><th>الفاتورة</th><th>تاريخ التسليم</th><th>آخر تحديث</th><th>الحالة</th></tr></thead><tbody>${items.map((o,i)=>`<tr class="delivered-archive-card" data-search="${esc([o.customer||'',o.inv||'',o.id||'',o.phone||'',o.referenceNumber||''].join(' '))}" onclick="xpOpenRunCard('${esc(o.id)}',true)" tabindex="0" onkeydown="if(event.key==='Enter')xpOpenRunCard('${esc(o.id)}',true)"><td>${i+1}</td><td><b>${esc(o.id||'-')}</b></td><td>${esc(o.customer||'-')}${o.hasNote?' 📝':''}</td><td dir="ltr">${esc(o.phone||'-')}</td><td>${esc(o.inv||'-')}</td><td>${esc(o.delivery||'-')}</td><td>${formatDateTime(o.lastUpdated)}</td><td><span class="xp-st xp-st-ok">✅ تم التسليم</span></td></tr>`).join('')}</tbody></table></div>
+        <div id="deliveredArchiveCards" class="xp-tbl-host"><div class="xp-tbl-wrap"><table class="xp-tbl"><thead><tr><th>#</th><th>رقم الطلب</th><th>العميل</th><th>الجوال</th><th>الفاتورة</th><th>رقم المرجع</th><th>تاريخ التسليم</th><th>آخر تحديث</th><th>الحالة</th></tr></thead><tbody>${items.map((o,i)=>`<tr class="delivered-archive-card" data-search="${esc([o.customer||'',o.inv||'',o.id||'',o.phone||'',o.referenceNumber||''].join(' '))}" onclick="xpOpenRunCard('${esc(o.id)}',true)" tabindex="0" onkeydown="if(event.key==='Enter')xpOpenRunCard('${esc(o.id)}',true)"><td>${i+1}</td><td><b>${esc(o.id||'-')}</b></td><td>${esc(o.customer||'-')}${o.hasNote?' 📝':''}</td><td dir="ltr">${esc(o.phone||'-')}</td><td>${esc(o.inv||'-')}</td><td>${esc(refNo(o))}</td><td>${esc(o.delivery||'-')}</td><td>${formatDateTime(o.lastUpdated)}</td><td><span class="xp-st xp-st-ok">✅ تم التسليم</span></td></tr>`).join('')}</tbody></table></div>
         </div>`:`
         <div class="mb-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
           <label for="inProgressSearch" class="flex items-center gap-2 text-sm font-extrabold text-slate-800 mb-2"><span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-700">🔍</span><span>بحث في الطلبات قيد التشغيل</span></label>
           <div class="relative"><input id="inProgressSearch" type="search" placeholder="الاسم، رقم الفاتورة، الجوال، أو رقم الطلب..." oninput="filterInProgressCards(this.value)" class="w-full rounded-xl border border-slate-200 bg-slate-50 pr-4 pl-4 py-3 text-sm outline-none focus:ring-2 focus:ring-amber-300 focus:border-amber-400"></div>
           <div id="inProgressSearchCount" class="flex justify-between items-center text-xs text-slate-500 mt-2"><span>الطلبات المعروضة</span><b class="text-slate-700">${items.length}</b></div>
         </div>
-        <div id="inProgressCardsGrid" class="xp-tbl-host"><div class="xp-tbl-wrap"><table class="xp-tbl" id="inProgressTable"><thead><tr><th>#</th><th>رقم الطلب</th><th>العميل</th><th>الجوال</th><th>الفاتورة</th><th>تاريخ التسليم</th><th>آخر تحديث</th><th>الحالة</th></tr></thead><tbody>${items.map((o,i)=>`<tr data-search="${esc([o.customer||'',o.inv||'',o.phone||'',o.id||'',o.referenceNumber||''].join(' '))}" onclick="xpOpenRunCard('${esc(o.id)}')" tabindex="0" onkeydown="if(event.key==='Enter')xpOpenRunCard('${esc(o.id)}')"><td>${i+1}</td><td><b>${esc(o.id||'-')}</b></td><td>${esc(o.customer||'-')}${o.hasNote?' 📝':''}</td><td dir="ltr">${esc(o.phone||'-')}</td><td>${esc(o.inv||'-')}</td><td>${esc(o.delivery||'-')}</td><td>${formatDateTime(o.lastUpdated)}</td><td><span class="xp-st">⏳ قيد التشغيل</span></td></tr>`).join('')}</tbody></table></div>
+        <div id="inProgressCardsGrid" class="xp-tbl-host"><div class="xp-tbl-wrap"><table class="xp-tbl" id="inProgressTable"><thead><tr><th>#</th><th>رقم الطلب</th><th>العميل</th><th>الجوال</th><th>الفاتورة</th><th>رقم المرجع</th><th>تاريخ التسليم</th><th>آخر تحديث</th><th>الحالة</th></tr></thead><tbody>${items.map((o,i)=>`<tr data-search="${esc([o.customer||'',o.inv||'',o.phone||'',o.id||'',o.referenceNumber||''].join(' '))}" onclick="xpOpenRunCard('${esc(o.id)}')" tabindex="0" onkeydown="if(event.key==='Enter')xpOpenRunCard('${esc(o.id)}')"><td>${i+1}</td><td><b>${esc(o.id||'-')}</b></td><td>${esc(o.customer||'-')}${o.hasNote?' 📝':''}</td><td dir="ltr">${esc(o.phone||'-')}</td><td>${esc(o.inv||'-')}</td><td>${esc(refNo(o))}</td><td>${esc(o.delivery||'-')}</td><td>${formatDateTime(o.lastUpdated)}</td><td><span class="xp-st">⏳ قيد التشغيل</span></td></tr>`).join('')}</tbody></table></div>
         </div>`):`<div class="text-center py-12"><div class="text-4xl mb-3">${iconText}</div><p class="font-bold text-slate-700">${emptyText}</p><p class="text-xs text-slate-400 mt-1">${titleText}</p></div>`;
     document.getElementById(modalId)?.classList.remove('hidden');
 }
@@ -5838,7 +5864,7 @@ function __oldSearchOrder() {
 
 
 /* ===== v92: بحث موحد يعرض الطلب وتفاصيله ===== */
-function searchOrderFromDashboard(){ focusOrderSearch(); }
+function searchOrderFromDashboard(){ showAllOrdersModal(true); }
 function __sNorm(v){return String(v??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).toLowerCase().trim();}
 function searchOrder(valueArg){
     const input=document.getElementById("quickOrderSearch")||document.getElementById("searchInput");
@@ -5901,6 +5927,71 @@ function searchOrder(valueArg){
     else { const btn=form.querySelector('button[type="submit"]'); if(btn) btn.focus(); }
   },true);
 })();
+
+/* ===== v93: شاشة كل الطلبات في صفوف مع بحث، والضغط على الصف يفتح بطاقة الطلب ===== */
+function showAllOrdersModal(focusSearch){
+    const account=currentAccountFresh();
+    if(!account){alert("يرجى تسجيل الدخول أولاً.");return;}
+    const canSeeAll=hasPermission(PERMISSIONS.reception)||account.username==="admin"||hasPermission(PERMISSIONS.manage);
+    const pool=canSeeAll?(Array.isArray(orders)?orders.slice():[]):(typeof employeeTasks==="function"?employeeTasks():[]);
+    pool.sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
+    document.getElementById("allOrdersModal")?.remove();
+    const isArch=o=>String(o.status||"")==="تم التسليم النهائي";
+    const m=document.createElement("div");
+    m.id="allOrdersModal";
+    m.style.cssText="position:fixed;inset:0;z-index:9980;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px";
+    m.innerHTML=`<div style="background:#fff;border-radius:18px;width:min(1080px,98vw);height:min(86vh,760px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)">
+      <div style="padding:14px 18px;background:linear-gradient(90deg,#1e293b,#334155);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div><div style="font-weight:900;font-size:17px">📦 كل الطلبات</div><div style="font-size:12px;opacity:.85" id="allOrdersCount">إجمالي الطلبات: ${pool.length}</div></div>
+        <button type="button" data-close style="background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;width:34px;height:34px;font-size:18px;cursor:pointer">✕</button>
+      </div>
+      <div style="padding:10px 14px;border-bottom:1px solid #e2e8f0;background:#f8fafc">
+        <input id="allOrdersSearch" type="search" autocomplete="off" placeholder="اكتب رقم الطلب أو اسم العميل أو رقم الجوال..." style="width:100%;padding:10px 14px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:14px;outline:none;background:#fff">
+      </div>
+      <div style="flex:1;overflow:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead style="position:sticky;top:0;background:#f1f5f9;z-index:1"><tr style="text-align:right;color:#475569">
+            <th style="padding:9px 10px">#</th><th style="padding:9px 10px">الفاتورة</th><th style="padding:9px 10px">رقم المرجع</th><th style="padding:9px 10px">العميل</th><th style="padding:9px 10px">الجوال</th><th style="padding:9px 10px">رقم الطلب</th><th style="padding:9px 10px">تاريخ التسليم</th><th style="padding:9px 10px">الحالة</th>
+          </tr></thead>
+          <tbody id="allOrdersBody">
+          ${pool.map((o,i)=>`<tr data-oid="${esc(o.id)}" data-arch="${isArch(o)?1:0}" data-search="${esc(__sNorm([o.inv,o.customer,o.phone,o.id,o.referenceNumber,o.status,o.details].join(" ")))}" tabindex="0" style="cursor:pointer;border-bottom:1px solid #e2e8f0">
+            <td style="padding:9px 10px;color:#94a3b8">${i+1}</td>
+            <td style="padding:9px 10px;font-weight:900;color:#1e3a8a;font-size:15px">${esc(o.inv||"-")}</td>
+            <td style="padding:9px 10px;color:#4338ca;font-weight:800">${esc(refNo(o))}</td>
+            <td style="padding:9px 10px;font-weight:800;color:#0f172a">${esc(o.customer||"-")}</td>
+            <td style="padding:9px 10px;direction:ltr;text-align:right;color:#475569">${esc(o.phone||"")}</td>
+            <td style="padding:9px 10px;color:#64748b;font-size:11px">${esc(o.id||"")}</td>
+            <td style="padding:9px 10px;color:#334155">${esc(o.delivery||"-")}</td>
+            <td style="padding:9px 10px"><span style="display:inline-block;background:${isArch(o)?"#e2e8f0":"#fef3c7"};color:${isArch(o)?"#334155":"#92400e"};border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800">${esc(o.status||"")}</span></td>
+          </tr>`).join("")}
+          </tbody>
+        </table>
+        <div id="allOrdersEmpty" style="display:${pool.length?"none":"block"};padding:40px;text-align:center;color:#94a3b8;font-weight:700">لا توجد طلبات.</div>
+      </div></div>`;
+    const apply=()=>{
+        const q=__sNorm(m.querySelector("#allOrdersSearch").value);
+        let n=0;
+        m.querySelectorAll("#allOrdersBody tr").forEach(tr=>{const ok=!q||tr.dataset.search.includes(q);tr.style.display=ok?"":"none";if(ok)n++;});
+        m.querySelector("#allOrdersCount").textContent="إجمالي الطلبات: "+n+(q?" من "+pool.length:"");
+        const em=m.querySelector("#allOrdersEmpty"); em.style.display=n?"none":"block"; em.textContent=pool.length?"لا توجد طلبات مطابقة لبحثك.":"لا توجد طلبات.";
+    };
+    const open=tr=>{ if(!tr)return; xpOpenRunCard(tr.dataset.oid,tr.dataset.arch==="1"); };
+    m.addEventListener("input",e=>{ if(e.target.id==="allOrdersSearch")apply(); });
+    m.addEventListener("click",e=>{
+        if(e.target===m||e.target.closest("[data-close]")){m.remove();return;}
+        open(e.target.closest("#allOrdersBody tr"));
+    });
+    m.addEventListener("keydown",e=>{
+        if(e.key==="Escape"&&!document.getElementById("xpRunCardOv")?.style.display.includes("flex")){m.remove();return;}
+        if(e.key==="Enter"){
+            const tr=e.target.closest&&e.target.closest("#allOrdersBody tr"); if(tr){open(tr);return;}
+            if(e.target.id==="allOrdersSearch"){const v=[...m.querySelectorAll("#allOrdersBody tr")].filter(r=>r.style.display!=="none"); if(v.length===1)open(v[0]);}
+        }
+    });
+    document.body.appendChild(m);
+    m.querySelector("#allOrdersSearch").focus();
+}
+window.showAllOrdersModal=showAllOrdersModal;
 async function initializeOfficialUse(){
     const account=currentAccountFresh();
     if(!account || !(account.username==="admin"||hasPermission(PERMISSIONS.manage))){
@@ -6392,7 +6483,7 @@ function translateText(value){
 /* ===== v91: محرك ترجمة محسّن: يطابق بعد تنظيف المسافات والرموز، ويترجم أجزاء الجمل والتنبيهات والأرقام ===== */
 Object.assign(LANGUAGE_TEXT, Object.assign({"المدير": "Manager", "كلمة المرور": "Password", "الإدارة والصلاحيات": "Administration & Permissions", "تغيير كلمة المرور": "Change Password", "تهيئة للتشغيل الرسمي": "Reset for Official Launch", "حذف بيانات الطلبات والبدء بالتشغيل الرسمي": "Delete order data and start official operation", "خروج": "Logout", "أرشيف الطلبات المسلّمة": "Delivered Orders Archive", "الحسابات": "Accounts", "طلب جديد": "New Order", "مزامنة": "Sync", "متصل": "Connected", "غير متصل": "Offline", "جاري المزامنة": "Syncing", "فشل الإرسال": "Send failed", "غير مفعّلة": "Not enabled", "بحث عن الطلب": "Search Order", "بحث سريع عن الطلب": "Quick Order Search", "بحث": "Search", "اكتب رقم الطلب أو اسم العميل أو رقم الجوال": "Type order number, customer name or phone number", "اكتب رقم الطلب أو اسم العميل...": "Type order number or customer name...", "مهام الموظف": "Employee Tasks", "الطلبات الموجهة لك شخصياً لإتمام العمل عليها": "Orders assigned to you personally for completion", "لا توجد مهام موجهة لك حالياً": "No tasks are currently assigned to you", "مهام": "tasks", "مهامي": "My Tasks", "تسجيل طلب جديد": "Register New Order", "رقم الفاتورة": "Invoice No.", "رقم المرجع": "Reference No.", "رقم المرجع (اختياري)": "Reference No. (optional)", "رقم الفاتورة يُولّد تلقائيًا بدءًا من 100": "Invoice number is auto-generated starting from 100", "يُولّد تلقائيًا": "Auto-generated", "اسم العميل": "Customer Name", "محمد أحمد": "Mohammed Ahmed", "رقم الجوال": "Mobile No.", "يجب أن يتكون رقم الجوال من 10 أرقام ويبدأ بـ 05": "Mobile number must be 10 digits starting with 05", "عميل سابق — لديه سجل مقاسات": "Existing customer — has measurement history", "سجل المقاسات": "Measurement History", "قيمة الفاتورة": "Invoice Amount", "المبلغ المدفوع / العربون": "Amount Paid / Deposit", "المبلغ المتبقي": "Remaining Amount", "ر.س": "SAR", "ريال": "SAR", "عدد القطع": "No. of Pieces", "التسليم بعد": "Delivery After", "يوم": "days", "أيام": "days", "تاريخ التسليم المتوقع": "Expected Delivery Date", "تفاصيل التفصيل والتعديل": "Tailoring / Alteration Details", "تفصيل ثوب + تعديل مقاس": "Tailor a garment + size alteration", "تفصيل ثوب": "Tailor a garment", "تعديل مقاس": "Size alteration", "اختر الموظف": "Select employee", "اختر القسم": "Select department", "اختر القسم أولاً": "Select a department first", "اختر القسم أو الموظف": "Select department or employee", "توجيه الطلب مباشرة إلى الموظف": "Route the order directly to the employee", "القسم": "Department", "الموظف": "Employee", "نماذج المقاسات — تعبئة الطلب": "Measurement Forms — Fill Order", "مانيكان الفساتين": "Dress Mannequin", "مانيكان الرياضي": "Sports Mannequin", "نموذج التخرج": "Graduation Template", "إدخال المقاسات يتم من هذه الشاشة فقط قبل حفظ الطلب، وبعد الحفظ لا تظهر نماذج إدخال داخل الطلب.": "Measurements are entered from this screen only before saving the order; after saving, no entry forms appear inside the order.", "مرفقات الطلب": "Order Attachments", "الصور والملفات": "Photos & Files", "فيديوهات الطلب": "Order Videos", "الكاميرا": "Camera", "تسجيل صوت": "Record Audio", "تسجيل صوت جديد": "New Audio Recording", "إيقاف التسجيل": "Stop Recording", "جاري التسجيل": "Recording...", "حفظ واعتماد الطلب": "Save & Approve Order", "جارٍ حفظ واعتماد الطلب": "Saving and approving order...", "تم حفظ واعتماد الطلب بنجاح": "Order saved and approved successfully", "تم حفظ الطلب وتوجيهه بنجاح": "Order saved and routed successfully", "طباعة رقم الطلب": "Print Order No.", "يمكنك طباعة رقم الطلب الآن": "You can print the order number now", "لاحقاً": "Later", "إغلاق": "Close", "هل ترغب في إرسال رسالة واتساب؟": "Would you like to send a WhatsApp message?", "هل ترغب في إرسال رسالة واتساب له؟": "Would you like to send him/her a WhatsApp message?", "إرسال رسالة للعميل": "Send message to customer", "إرسال رسالة إلى": "Send message to", "تم توجيه الطلب إلى": "Order was routed to", "رقم الطلب": "Order No.", "الفاتورة": "Invoice", "العميل": "Customer", "الجوال": "Phone", "الحالة": "Status", "الحالة الحالية": "Current Status", "حالة الطلب": "Order Status", "المرجع": "Ref.", "الرقم المرجعي": "Reference No.", "تفاصيل الطلب": "Order Details", "التفاصيل": "Details", "فتح": "Open", "فتح التفاصيل": "Open Details", "فتح تفاصيل الطلب": "Open order details", "عرض تفاصيل الطلب": "View order details", "فتح السجل": "Open Log", "آخر مرحلة": "Last Stage", "مواعيد الطلب": "Order Dates", "مواعيد الطلب الأساسية": "Main Order Dates", "تاريخ إنشاء الطلب": "Order Creation Date", "تاريخ التسليم": "Delivery Date", "تاريخ التحويل": "Transfer Date", "تاريخ ووقت الإنشاء": "Creation Date & Time", "منشئ الطلب": "Order Creator", "منشئ الطلب:": "Order Creator:", "محول الطلب للمرحلة الحالية": "Transferred to current stage by", "محول الطلب لهذه المرحلة": "Transferred to this stage by", "آخر تحديث": "Last updated", "ملاحظة": "Note", "ملاحظات": "Notes", "ملاحظات الموظفين": "Employee Notes", "ملاحظة إرجاع": "Return Note", "إضافة ملاحظة": "Add Note", "إضافة ملاحظة على الطلب": "Add a note to the order", "حفظ الملاحظة": "Save Note", "الملاحظة": "Note", "اكتب ملاحظتك هنا... أو سجّل ملاحظة صوتية": "Write your note here... or record a voice note", "تسجيل ملاحظة صوتية": "Record voice note", "تشغيل الملاحظة الصوتية": "Play voice note", "جاري التحميل": "Loading...", "تمت إضافة الملاحظة": "Note added", "جاري الحفظ": "Saving...", "حذف التسجيل": "Delete recording", "إعادة التسجيل": "Re-record", "تعديل": "Edit", "تعديل الطلب": "Edit Order", "حذف": "Delete", "حذف الطلب": "Delete Order", "حفظ": "Save", "حفظ التعديلات": "Save Changes", "إلغاء": "Cancel", "تأكيد": "Confirm", "تعديل وتوجيه": "Edit & Route", "سجل الطلب": "Order Log", "سجل حركة الطلب": "Order Activity Log", "سجل حركة": "Activity Log", "المرفقات": "Attachments", "الفيديوهات": "Videos", "الصور": "Photos", "التسجيلات الصوتية": "Audio Recordings", "ملفات أخرى": "Other Files", "ملف مرفق": "Attached file", "فيديو": "Video", "فيديو الطلب": "Order Video", "تحميل": "Download", "تغيير": "Change", "حذف المحدد": "Delete Selected", "استبدال المرفق": "Replace attachment", "حذف المرفق": "Delete attachment", "تعديل المرفق": "Edit attachment", "المحدد": "Selected", "المرفقات الحالية للطلب": "Current order attachments", "الصور المرفقة بالطلب بشكل مستقل.": "Photos attached to the order separately.", "الفيديوهات المرفقة بالطلب — بدون معاينة، متاحة للتحميل فقط.": "Videos attached to the order — no preview, download only.", "التسجيلات الصوتية المرفقة بالطلب.": "Audio recordings attached to the order.", "بقية أنواع الملفات المرفقة بالطلب.": "Other file types attached to the order.", "يمكن مشاهدة الفيديو مباشرة أو تحميله.": "You can watch the video directly or download it.", "نماذج المقاسات المرفقة بالطلب": "Measurement forms attached to the order", "نماذج المقاسات": "Measurement Forms", "المقاسات": "Measurements", "مقاسات الطلب": "Order Measurements", "المانيكانات التي تم تعبئتها وحفظها في الطلب": "Mannequins filled in and saved with the order", "اختر الزر المطلوب، وسيظهر في الواجهة هذا المانيكان فقط.": "Choose the required button; only this mannequin will be shown.", "عرض المانيكان": "View Mannequin", "المانيكان الأمامي": "Front mannequin", "المانيكان الخلفي": "Back mannequin", "حفظ المقاسات": "Save Measurements", "تعديل المقاسات": "Edit Measurements", "عرض المقاسات": "View Measurements", "عميل جديد": "New customer", "تم حفظ المقاسات.": "Measurements saved.", "سجل مقاسات العميل": "Customer Measurement History", "زيارة سابقة": "Previous visit", "زيارة سابقة محفوظة": "Saved previous visit", "المقاسات الحالية المعتمدة": "Current approved measurements", "لا يوجد سجل مقاسات محفوظ لهذا العميل.": "No saved measurement history for this customer.", "مانيكان الفساتين — أدخل الرقم مباشرة في خانته": "Dress Mannequin — enter the number directly in its box", "مانيكان الرياضي — أدخل الرقم مباشرة في خانته": "Sports Mannequin — enter the number directly in its box", "نموذج التخرج — أدخل الرقم مباشرة في خانته": "Graduation Template — enter the number directly in its box", "اضغط أو اكتب الرقم بجانب مكان المقاس — الواجهة مبسطة لتكون سريعة للخياط.": "Tap or type the number next to the measurement spot — simplified for fast use by the tailor.", "قياس": "Measure", "المقاس": "Size", "مقاس حزام الخصر": "Waist belt size", "مقاس الأرداف": "Hip size", "الطول الخارجي": "Outer length", "طول القطعة": "Piece length", "نصف الصدر": "Half chest", "عرض الكم": "Sleeve width", "طول الكم": "Sleeve length", "نهاية القميص": "Shirt hem", "نهاية الكم": "Sleeve end", "حزام الخصر": "Waist belt", "الأرداف": "Hips", "عرض نهاية القميص": "Shirt hem width", "عرض نهاية الكم": "Sleeve end width", "عرض أعلى التخرج": "Graduation top width", "العرض السفلي": "Bottom width", "قياس إضافي": "Extra measure", "الاستقبال": "Reception", "قسم الاستقبال": "Reception Department", "قسم القص": "Cutting Department", "قسم الخياطة": "Sewing Department", "القسم النسائي": "Women’s Department", "النسائي": "Women’s", "نسائي": "Women’s", "نسائية": "Women’s", "القسم الرجالي": "Men’s Department", "قسم التطريز": "Embroidery Department", "التطريز": "Embroidery", "تطريز": "Embroidery", "قص": "Cutting", "خياطة": "Sewing", "طباعة": "Printing", "الكوي والجودة والتغليف": "Ironing, Quality & Packaging", "الإدارة": "Administration", "قيد التشغيل": "In Progress", "جاهز بالتسليم": "Ready for Delivery", "جاهز": "Ready", "تم التسليم": "Delivered", "تم التسليم النهائي": "Final Delivery Completed", "غير محدد": "Not specified", "غير محددة": "Not specified", "غير معروف": "Unknown", "الإجمالي": "Total", "المدفوع": "Paid", "المتبقي": "Remaining", "المبلغ المدفوع": "Amount Paid", "المبلغ المسدد": "Amount Settled", "البيانات المالية": "Financial Data", "الفواتير وإجمالي المبالغ والمدفوع والمتبقي": "Invoices, total amounts, paid and remaining", "إجمالي المبالغ المتبقية": "Total remaining amounts", "إجمالي المبالغ المسددة": "Total settled amounts", "الفواتير المسددة بالكامل": "Fully paid invoices", "فواتير عليها مبالغ متبقية": "Invoices with remaining balances", "سداد": "Payment", "سداد المبلغ المتبقي": "Pay Remaining Amount", "تأكيد السداد": "Confirm Payment", "مبلغ السداد الآن (ريال)": "Payment amount now (SAR)", "طريقة الدفع": "Payment method", "نقدي": "Cash", "شبكة": "Card (Network)", "تحويل بنكي": "Bank transfer", "أخرى": "Other", "ملاحظات (اختياري)": "Notes (optional)", "إتمام التسليم النهائي": "Complete Final Delivery", "تسليم نهائي للعميل": "Final Delivery to Customer", "اعتماد جاهزية التسليم": "Approve Delivery Readiness", "أرشيف محفوظ للطلبات المكتملة — لا تظهر ضمن قوائم العمل اليومية": "Archive of completed orders — not shown in daily work lists", "البحث في الأرشيف بالاسم أو رقم الفاتورة أو الجوال أو رقم الطلب": "Search the archive by name, invoice number, phone or order number", "اكتب اسم العميل أو رقم الفاتورة أو رقم الجوال أو رقم الطلب...": "Type customer name, invoice number, phone or order number...", "بحث في الطلبات قيد التشغيل": "Search in-progress orders", "الاسم، رقم الفاتورة، الجوال، أو رقم الطلب...": "Name, invoice number, phone, or order number...", "عدد الطلبات": "Number of orders", "الطلبات المعروضة": "Displayed orders", "الطلبات المطابقة": "Matching orders", "لا توجد طلبات مطابقة لبحثك.": "No orders match your search.", "لا توجد نتائج مطابقة.": "No matching results.", "لا توجد طلبات قيد التشغيل حالياً.": "No in-progress orders at the moment.", "لا توجد طلبات مؤرشفة حالياً.": "No archived orders at the moment.", "طلبات": "orders", "طلب": "order", "من": "of", "لا توجد طلبات جاهزة للتسليم حالياً.": "No orders ready for delivery at the moment.", "ستظهر هنا جميع الطلبات بمجرد وصول حالتها إلى جاهز للتسليم.": "All orders will appear here once their status reaches Ready for Delivery.", "إجمالي الطلبات الجاهزة للتسليم": "Total orders ready for delivery", "إجمالي الطلبات المحولة للقسم النسائي": "Total orders transferred to the Women’s Department", "الطلبات التي ما زالت قيد التنفيذ": "Orders still in progress", "إرجاع من الأرشيف": "Return from Archive", "إرجاع الطلب من الأرشيف للتعديل": "Return order from archive for editing", "سبب الإرجاع (إلزامي)": "Return reason (required)", "مثال: العميل طلب تعديل في الطول": "Example: Customer requested a length alteration", "إسناد الطلب إلى": "Assign order to", "أُعيد من الأرشيف للتعديل": "Returned from archive for editing", "تحويل لموظفة بالقسم النسائي": "Transfer to a Women’s Department employee", "اختاري الموظفة المستلمة للطلب": "Choose the employee who will receive the order", "اختر الموظفة المستلمة": "Select the receiving employee", "تأكيد التحويل للموظفة": "Confirm transfer to employee", "تحويل الطلب إلى": "Forward order to", "تحويل الطلب إلى الموظف": "Forward order to employee", "تحويل المهمة للموظف": "Transfer task to employee", "تحويل": "Transfer", "نتائج البحث عن الطلب": "Order Search Results", "تم العثور على": "Found", "اضغط على أي صف لعرض سجل الطلب بالكامل.": "Click any row to view the complete order history.", "واتساب": "WhatsApp", "رقم واتساب": "WhatsApp number", "متابعة رسائل واتساب": "WhatsApp Message Tracking", "تم فتح واتساب": "WhatsApp opened", "لم يُفتح واتساب بعد": "WhatsApp not opened yet", "لم يفتح": "Not opened", "أُرسلت": "Sent", "بواسطة": "by", "تأكيد الطلب للعميل": "Order confirmation to customer", "جاهزية الطلب للعميل": "Order readiness to customer", "التسليم النهائي للعميل": "Final delivery to customer", "واتساب الجاهزية": "WhatsApp readiness", "تأكيد الطلب": "Order confirmation", "اعتماد": "Approval", "جاهزية": "Readiness", "تسجيل": "Recording", "واتساب: اعتماد الطلب للعميل": "WhatsApp: Order approval to customer", "واتساب: إرسال المهمة للموظف": "WhatsApp: Send task to employee", "واتساب: إرسال رسالة بجاهزية الطلب للعميل": "WhatsApp: Send order-ready message to customer", "واتساب: تأكيد الطلب للعميل": "WhatsApp: Confirm order to customer", "واتساب: المهمة للموظف": "WhatsApp: Task to employee", "واتساب: الطلب جاهز": "WhatsApp: Order ready", "الإجراءات المتاحة حسب صلاحياتك": "Actions available based on your permissions", "إجراءات": "Actions", "إدارة الأقسام والموظفين": "Departments & Employees Management", "اسم القسم الجديد": "New department name", "كلمة المرور الحالية": "Current password", "كلمة المرور الجديدة": "New password", "تأكيد كلمة المرور الجديدة": "Confirm new password", "تنبيه مهم!": "Important notice!", "هل تريد المتابعة؟": "Do you want to continue?", "تهيئة البرنامج": "Reset Program", "سيتم حذف جميع بيانات التشغيل السابقة، وتشمل": "All previous operating data will be deleted, including", "الطلبات والفواتير وسجل الحالات والتحويلات والأرشيف": "Orders, invoices, status history, transfers and archive", "بيانات المقاسات والمانيكان والنماذج المرتبطة بالطلبات": "Measurement data, mannequins and forms linked to orders", "مرفقات وتسجيلات الطلبات": "Order attachments and recordings", "سيتم الحفاظ على الموظفين وحساباتهم وكلمات المرور والصلاحيات والأقسام وإعدادات البرنامج.": "Employees, their accounts, passwords, permissions, departments and program settings will be kept.", "للتأكيد النهائي، اكتب العبارة التالية كما هي": "For final confirmation, type the following phrase exactly", "لم يتم تنفيذ التهيئة. لم تُحذف أي بيانات.": "Reset was not performed. No data was deleted.", "تمت التهيئة بنجاح. البرنامج جاهز لبدء العمل الرسمي، مع الحفاظ على الموظفين والحسابات والصلاحيات والإعدادات.": "Reset completed successfully. The program is ready for official operation, keeping employees, accounts, permissions and settings.", "هذه العملية متاحة للمدير أو لمن لديه صلاحية الإدارة فقط.": "This operation is available to the manager or users with administration permission only.", "ليس لديك صلاحية لتنفيذ هذا الإجراء.": "You do not have permission to perform this action.", "ليس لديك صلاحية تعديل الطلبات.": "You do not have permission to edit orders.", "ليس لديك صلاحية إدخال طلب جديد.": "You do not have permission to create a new order.", "ليس لديك صلاحية تعديل هذا الطلب": "You do not have permission to edit this order", "يرجى إدخال رقم الفاتورة.": "Please enter the invoice number.", "يرجى إدخال اسم العميل.": "Please enter the customer name.", "يرجى إدخال رقم الجوال.": "Please enter the mobile number.", "يرجى إدخال قيمة الفاتورة.": "Please enter the invoice amount.", "يرجى تحديد تاريخ التسليم المتوقع.": "Please select the expected delivery date.", "يرجى إدخال تفاصيل التفصيل والتعديل.": "Please enter the tailoring and alteration details.", "يرجى اختيار القسم أو الموظف الذي سيستلم الطلب.": "Please select the department or employee who will receive the order.", "يجب إدخال قيمة فاتورة صحيحة تبدأ من صفر.": "Enter a valid invoice amount starting from zero.", "يرجى إدخال مبلغ مدفوع صحيح أو صفر.": "Enter a valid paid amount or zero.", "المبلغ المدفوع لا يمكن أن يتجاوز قيمة الفاتورة.": "The paid amount cannot exceed the invoice amount.", "رقم الجوال يجب أن يكون 10 أرقام ويبدأ بـ 05.": "Mobile number must be 10 digits and start with 05.", "تعذر حفظ الطلب — راجع الحقول أو مساحة التخزين ثم أعد المحاولة.": "Could not save the order — check the fields or storage space and try again.", "تعذر حفظ واعتماد الطلب.": "Could not save and approve the order.", "لم يتم حذف الطلبات أو بيانات المقاسات.": "No orders or measurement data were deleted.", "تم حفظ الطلب، لكن تعذر حفظ أحد المرفقات.": "Order saved, but one of the attachments could not be saved.", "تم حفظ التعديلات.": "Changes saved.", "تم حذف الطلب بنجاح.": "Order deleted successfully.", "لم يتم العثور على الطلب.": "Order not found.", "هل أنت متأكد من حذف": "Are you sure you want to delete", "هل تريد حذف هذا القسم؟": "Do you want to delete this department?", "هل تريد حذف الموظف؟": "Do you want to delete this employee?", "سيتم حذف الطلب وبياناته وسجل حركته من هذا الجهاز ولا يمكن التراجع عن العملية.": "The order, its data and its activity log will be deleted from this device. This cannot be undone.", "يرجى تسجيل الدخول أولاً.": "Please log in first.", "لا توجد تفاصيل": "No details", "جاري التحميل...": "Loading...", "تعذر فتح نافذة الطباعة.": "Could not open the print window.", "تعذر العثور على الطلب للطباعة.": "Could not find the order to print.", "إرجاع الطلب للمرحلة السابقة": "Return Order to Previous Stage", "تأكيد الإرجاع": "Confirm Return", "سيعاد إلى": "Will be returned to", "يرجى كتابة الملاحظة قبل الإرجاع.": "Please write the note before returning.", "لا توجد مرحلة سابقة لإرجاع الطلب إليها.": "There is no previous stage to return the order to.", "مجموع القطع لدى الموظف": "Total pieces with employee", "مدة التسليم": "Delivery period", "المدة": "Duration", "يوم/شهر/سنة": "dd/mm/yyyy", "الحد الأقصى": "Maximum", "غير مسجل": "Not registered", "مستخدم": "User", "موظف": "Employee", "فاتورة رقم": "Invoice No.", "فاتورة": "Invoice", "تنبيه للمدير: توجد بيانات مكررة تحتاج تصحيح": "Manager alert: duplicate data needs correction", "موظفون بأسماء مكررة": "Employees with duplicate names", "موظفون لديهم أكثر من حساب": "Employees with more than one account", "تم استلام مبلغ": "Received amount", "تم تسجيل السداد بنجاح.": "Payment recorded successfully.", "حركة سداد": "Payment transaction", "نافذة سداد التسليم النهائي": "Final delivery payment window", "لا يمكن إتمام التسليم قبل سداد كامل المبلغ.": "Delivery cannot be completed before the full amount is paid.", "تم تسجيل السداد. أصبح الحساب مسددًا بالكامل ويمكن إتمام التسليم النهائي.": "Payment recorded. The account is fully paid and final delivery can be completed.", "الموظف المستلم": "Receiving employee", "آخر مرحلة توقف عندها الطلب": "Last stage where the order stopped", "المسؤول الحالي": "Current assignee", "إدارة الموظفين": "Employee Management", "الصلاحيات": "Permissions", "اسم المستخدم": "Username", "اسم الموظف": "Employee name", "إضافة": "Add", "إضافة موظف": "Add Employee", "إضافة قسم": "Add Department", "تسجيل الدخول": "Log in", "تسجيل الخروج": "Log out", "دخول": "Login", "حذف المحدد (": "Delete Selected (", "لا توجد مرفقات محفوظة لهذا الطلب.": "No saved attachments for this order.", "اختر مرفقاً واحداً أو أكثر للحذف.": "Select one or more attachments to delete.", "الكاميرا تعمل الآن. وجّه الكاميرا ثم التقط الصورة.": "The camera is on. Aim the camera, then take the photo.", "التقاط صورة": "Take Photo", "بدء تصوير فيديو": "Start Video Recording", "إيقاف تصوير الفيديو": "Stop Video Recording", "جاري تصوير الفيديو... اضغط إيقاف عند الانتهاء.": "Recording video... press Stop when finished.", "صورة الكاميرا": "Camera photo", "فيديو الكاميرا": "Camera video", "تم التقاط الصورة وإضافتها إلى مرفقات الطلب.": "Photo taken and added to the order attachments.", "تم إيقاف التصوير وإضافة الفيديو إلى مرفقات الطلب.": "Recording stopped and video added to the order attachments.", "تمت إضافة التسجيل الصوتي. يمكنك إضافة تسجيل آخر.": "Audio recording added. You can add another recording.", "جاري التسجيل... اضغط إيقاف عند الانتهاء": "Recording... press Stop when finished", "تعذر الوصول إلى الميكروفون. اسمح للمتصفح باستخدام الميكروفون ثم حاول مرة أخرى.": "Could not access the microphone. Allow the browser to use the microphone, then try again.", "يرجى اختيار موظف للتحويل إليه.": "Please select an employee to transfer to.", "ممنوع تحويل الطلب إلى قسم. يجب اختيار موظف محدد.": "Orders cannot be transferred to a department. Select a specific employee.", "التحويل مسموح للموظفين فقط، ولا يمكن اختيار قسم.": "Transfer is allowed to employees only; a department cannot be selected.", "هذا الطلب تم تسليمه نهائياً بالفعل.": "This order has already been finally delivered.", "الطلب مسجل بالفعل بأنه جاهز للتسليم.": "The order is already marked as ready for delivery.", "ليس لديك صلاحية تجهيز الطلب للتسليم.": "You do not have permission to prepare the order for delivery.", "تم تحديث حالة الطلب إلى جاهز للتسليم. يمكن الآن تنفيذ التسليم النهائي عند تسليم الطلب للعميل.": "Order status updated to Ready for Delivery. Final delivery can now be completed when the order is handed to the customer.", "إجمالي": "Total", "نعم": "Yes", "لا": "No", "بنجاح": "successfully", "ث": "s", "بايت": "bytes", "ك.ب": "KB", "م.ب": "MB", "عميلنا العزيز": "Dear customer", "الجشي": "Al-Jishi", "سالم": "Salem", "علي": "Ali", "أبو بكر": "Abu Bakr", "عثمان": "Othman", "خالد": "Khalid"}, LANGUAGE_TEXT));
 Object.assign(LANGUAGE_TEXT,{"هل أنت متأكد من حذف الطلب":"Are you sure you want to delete order","الطلب":"the order","السجل الكامل":"the full log","اضغط على أي صف لفتح السجل الكامل":"Click any row to open the full log","هل تريد حذف":"Do you want to delete","هل تريد استبدال المرفق":"Do you want to replace the attachment","تم حذف":"Deleted","مرفق":"attachment","مرفقات":"attachments"});
-Object.assign(LANGUAGE_TEXT,{"🖨️ طباعة رقم الطلب":"🖨️ Print Order No.","💬 واتساب للموظف":"💬 WhatsApp to employee","واتساب للموظف":"WhatsApp to employee","تم العثور على":"Found","اضغط على أي طلب لعرض تفاصيله":"click any order to view its details","لم يتم العثور على أي طلب مطابق للبحث.":"No matching order was found.","ابحث برقم الطلب أو الفاتورة أو اسم العميل أو رقم الجوال.":"Search by order number, invoice, customer name or phone number."});
+Object.assign(LANGUAGE_TEXT,{"📦 كل الطلبات":"📦 All Orders","إجمالي الطلبات":"Total Orders","إجمالي الطلبات:":"Total Orders:","لا توجد طلبات.":"No orders.","🖨️ طباعة رقم الطلب":"🖨️ Print Order No.","💬 واتساب للموظف":"💬 WhatsApp to employee","واتساب للموظف":"WhatsApp to employee","تم العثور على":"Found","اضغط على أي طلب لعرض تفاصيله":"click any order to view its details","لم يتم العثور على أي طلب مطابق للبحث.":"No matching order was found.","ابحث برقم الطلب أو الفاتورة أو اسم العميل أو رقم الجوال.":"Search by order number, invoice, customer name or phone number."});
 const __legacyTranslate=translateText;
 const __AR=/[\u0600-\u06FF]/;
 let __fragRe=null; const __trCache=new Map();
@@ -8705,6 +8796,212 @@ if(window.FB&&window.FB.ready)start();
     if(foot){foot.classList.add("nfFooter");f.appendChild(foot);}
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+})();
+</script>
+
+<script id="mgrDashScript">
+(function(){
+const C=["#2563eb","#f59e0b","#10b981","#8b5cf6","#ef4444","#06b6d4","#ec4899","#64748b","#84cc16","#f97316"];
+const N=v=>Number(v)||0, M=v=>N(v).toLocaleString("en-US",{maximumFractionDigits:0});
+const E=v=>typeof esc==="function"?esc(v):String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const day=d=>{const x=new Date(d);return isNaN(x)?null:x.toISOString().slice(0,10)};
+const isDone=o=>o.status==="تم التسليم النهائي";
+let rows=[];
+function kpi(t,v,sub,cl){return `<div class="bg-white p-3 rounded-xl border border-slate-200"><p class="text-xs font-semibold text-slate-500">${t}</p><h4 class="text-xl font-bold ${cl||"text-slate-800"}">${v}</h4><p class="text-[11px] text-slate-400">${sub||""}</p></div>`}
+function bars(items,fmt){const mx=Math.max(1,...items.map(i=>i[1]));return items.length?items.map((i,k)=>`<div class="mb-2"><div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-600">${E(i[0])}</span><b>${fmt?fmt(i[1]):i[1]}</b></div><div class="h-2.5 bg-slate-100 rounded-full"><div style="width:${i[1]/mx*100}%;background:${C[k%C.length]}" class="h-2.5 rounded-full"></div></div></div>`).join(""):'<p class="text-xs text-slate-400">لا توجد بيانات</p>'}
+function donut(items){const t=items.reduce((a,b)=>a+b[1],0);if(!t)return '<p class="text-xs text-slate-400">لا توجد بيانات</p>';let off=0;const r=40,c=2*Math.PI*r;
+ const arcs=items.map((i,k)=>{const l=i[1]/t*c;const s=`<circle r="${r}" cx="60" cy="60" fill="none" stroke="${C[k%C.length]}" stroke-width="18" stroke-dasharray="${l} ${c-l}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l;return s}).join("");
+ return `<div class="flex items-center gap-3"><svg viewBox="0 0 120 120" class="w-32 h-32 shrink-0">${arcs}<text x="60" y="64" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">${t}</text></svg><div class="text-xs space-y-1 max-h-32 overflow-y-auto">${items.map((i,k)=>`<div class="flex items-center gap-1"><span style="background:${C[k%C.length]}" class="w-2.5 h-2.5 rounded-sm inline-block"></span>${E(i[0])}: <b>${i[1]}</b></div>`).join("")}</div></div>`}
+function line(days,a,b){const W=520,H=160,p=24,mx=Math.max(1,...a,...b),n=Math.max(1,days.length-1);
+ const pts=s=>s.map((v,i)=>`${p+i*(W-2*p)/n},${H-p-v/mx*(H-2*p)}`).join(" ");
+ const lab=days.map((d,i)=>i%Math.ceil(days.length/6)===0?`<text x="${p+i*(W-2*p)/n}" y="${H-6}" font-size="9" text-anchor="middle" fill="#64748b">${d.slice(5)}</text>`:"").join("");
+ return `<svg viewBox="0 0 ${W} ${H}" class="w-full"><line x1="${p}" y1="${H-p}" x2="${W-p}" y2="${H-p}" stroke="#e2e8f0"/><text x="4" y="${p}" font-size="9" fill="#64748b">${mx}</text><polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${pts(a)}"/><polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${pts(b)}"/>${lab}</svg><div class="flex gap-4 text-xs mt-1"><span><b style="color:#2563eb">●</b> طلبات جديدة</span><span><b style="color:#10b981">●</b> تم تسليمها</span></div>`}
+function deliveredAt(o){const h=(o.history||[]).filter(x=>x.stage==="تم التسليم النهائي").pop();return h?h.timestamp:(isDone(o)?o.lastUpdated:null)}
+window.renderMgrDash=function(){
+ const root=document.getElementById("mgrDash");if(!root)return;const rs=document.getElementById("receptionScreen");root.style.display=(rs&&!rs.classList.contains("hidden")&&rs.offsetParent!==null)?"":"none";if(root.style.display==="none")return;
+ const all=Array.isArray(window.orders)?window.orders:(typeof orders!=="undefined"?orders:[]);
+ const emps=typeof employees!=="undefined"?employees:[];
+ const depSel=document.getElementById("mgrDept");
+ if(depSel&&depSel.options.length<=1){const ds=[...new Set((typeof departments!=="undefined"?departments:[]).map(d=>d.name).concat(emps.map(e=>e.dept)))].filter(Boolean);ds.forEach(d=>depSel.add(new Option(d,d)))}
+ const per=N(document.getElementById("mgrPeriod").value),dep=depSel.value;
+ const today=day(new Date()),from=per?day(new Date(Date.now()-(per-1)*864e5)):"0000";
+ let list=all.filter(o=>!dep||o.assignedDepartment===dep);
+ const inP=list.filter(o=>{const d=day(o.createdAt);return d&&d>=from});
+ rows=inP;
+ const open=list.filter(o=>!isDone(o)),done=list.filter(isDone);
+ const late=open.filter(o=>o.delivery&&o.delivery<today);
+ const soon=open.filter(o=>o.delivery&&o.delivery>=today&&o.delivery<=day(Date.now()+2*864e5));
+ const rev=inP.reduce((a,o)=>a+N(o.totalAmount),0),paid=inP.reduce((a,o)=>a+N(o.paidAmount),0),rem=inP.reduce((a,o)=>a+N(o.remainingAmount),0);
+ const doneP=done.filter(o=>{const d=day(deliveredAt(o));return d&&d>=from});
+ document.getElementById("mgrKpis").innerHTML=
+  kpi("طلبات الفترة",inP.length,"من أصل "+list.length,"text-blue-600")+kpi("قيد التشغيل",open.length,"مفتوحة حالياً","text-amber-600")+
+  kpi("تم تسليمها",doneP.length,"خلال الفترة","text-emerald-600")+kpi("متأخرة",late.length,"قريبة التسليم: "+soon.length,"text-red-600")+
+  kpi("إجمالي المبيعات",M(rev),"ريال")+kpi("المحصّل",M(paid),rev?Math.round(paid/rev*100)+"% من المبيعات":"","text-emerald-600")+
+  kpi("المتبقي على العملاء",M(rem),"ريال","text-red-600")+kpi("متوسط قيمة الطلب",inP.length?M(rev/inP.length):0,"ريال");
+ const nd=Math.min(per||30,31),days=[];for(let i=nd-1;i>=0;i--)days.push(day(Date.now()-i*864e5));
+ const cr={},dl={};all.forEach(o=>{const d=day(o.createdAt);if(d)cr[d]=(cr[d]||0)+1;if(isDone(o)){const x=day(deliveredAt(o));if(x)dl[x]=(dl[x]||0)+1}});
+ document.getElementById("mgrLine").innerHTML=line(days,days.map(d=>cr[d]||0),days.map(d=>dl[d]||0));
+ const st={};list.forEach(o=>{const k=o.status||"-";st[k]=(st[k]||0)+1});
+ document.getElementById("mgrDonut").innerHTML=donut(Object.entries(st).sort((a,b)=>b[1]-a[1]));
+ const dp={};open.forEach(o=>{const k=o.assignedDepartment||"غير محدد";dp[k]=(dp[k]||0)+1});
+ document.getElementById("mgrDeptBars").innerHTML=bars(Object.entries(dp).sort((a,b)=>b[1]-a[1]));
+ const mo={};all.forEach(o=>{const d=day(o.createdAt);if(!d)return;const m=d.slice(0,7);mo[m]=mo[m]||[0,0];mo[m][0]+=N(o.paidAmount);mo[m][1]+=N(o.remainingAmount)});
+ const ms=Object.keys(mo).sort().slice(-6),mx=Math.max(1,...ms.map(m=>mo[m][0]+mo[m][1]));
+ document.getElementById("mgrMonths").innerHTML=ms.length?ms.map(m=>`<div class="mb-2"><div class="flex justify-between text-xs mb-1"><span>${m}</span><b>${M(mo[m][0]+mo[m][1])}</b></div><div class="h-2.5 bg-slate-100 rounded-full flex overflow-hidden"><div style="width:${mo[m][0]/mx*100}%;background:#10b981"></div><div style="width:${mo[m][1]/mx*100}%;background:#ef4444"></div></div></div>`).join("")+'<div class="text-xs flex gap-3"><span style="color:#10b981">● محصّل</span><span style="color:#ef4444">● متبقي</span></div>':'<p class="text-xs text-slate-400">لا توجد بيانات</p>';
+ document.getElementById("mgrLate").innerHTML=late.sort((a,b)=>a.delivery>b.delivery?1:-1).slice(0,30).map(o=>{const dd=Math.round((Date.parse(today)-Date.parse(o.delivery))/864e5);return `<div class="flex justify-between gap-2 p-2 rounded-lg bg-red-50 border border-red-100"><span><b>${E(o.inv)}</b> ${E(o.customer)}<br><span class="text-slate-500">${E(o.assignedTo||o.status)}</span></span><b class="text-red-600 whitespace-nowrap">متأخر ${dd} يوم</b></div>`}).join("")||'<p class="text-emerald-600 font-bold">لا توجد طلبات متأخرة 🎉</p>';
+ const es=emps.filter(e=>!dep||e.dept===dep).map(e=>{
+  const cur=open.filter(o=>o.assignedToEmployeeId===e.id||(o.assignedTo||"").includes(e.name));
+  const lt=cur.filter(o=>o.delivery&&o.delivery<today).length;
+  let acts=0;all.forEach(o=>(o.history||[]).forEach(h=>{const d=day(h.timestamp);if(d&&d>=from&&(h.actor===e.name||h.actorUsername===e.id))acts++}));
+  return {n:e.name,d:e.dept,cur:cur.length,lt,acts}}).sort((a,b)=>b.acts-a.acts);
+ const mxa=Math.max(1,...es.map(e=>e.acts));
+ document.getElementById("mgrEmps").innerHTML=`<table class="w-full text-xs text-right"><thead><tr class="bg-slate-50 text-slate-600"><th class="p-2">الموظف</th><th class="p-2">القسم</th><th class="p-2">مهام حالية</th><th class="p-2">متأخرة</th><th class="p-2">إجراءات منفّذة بالفترة</th><th class="p-2 w-40">النشاط</th></tr></thead><tbody>${es.map(e=>`<tr class="border-t"><td class="p-2 font-bold">${E(e.n)}</td><td class="p-2">${E(e.d)}</td><td class="p-2">${e.cur}</td><td class="p-2 ${e.lt?"text-red-600 font-bold":""}">${e.lt}</td><td class="p-2 font-bold">${e.acts}</td><td class="p-2"><div class="h-2 bg-slate-100 rounded-full"><div class="h-2 rounded-full bg-blue-600" style="width:${e.acts/mxa*100}%"></div></div></td></tr>`).join("")||'<tr><td class="p-3 text-slate-400">لا يوجد موظفون</td></tr>'}</tbody></table>`;
+ const cu={};list.forEach(o=>{if(N(o.remainingAmount)>0){const k=(o.customer||"-")+" | "+(o.phone||o.custPhone||"");cu[k]=cu[k]||[0,0];cu[k][0]+=N(o.remainingAmount);cu[k][1]++}});
+ document.getElementById("mgrDebt").innerHTML=`<table class="w-full text-xs text-right"><thead><tr class="bg-slate-50 text-slate-600"><th class="p-2">العميل</th><th class="p-2">عدد الطلبات</th><th class="p-2">المتبقي</th></tr></thead><tbody>${Object.entries(cu).sort((a,b)=>b[1][0]-a[1][0]).slice(0,10).map(([k,v])=>`<tr class="border-t"><td class="p-2">${E(k)}</td><td class="p-2">${v[1]}</td><td class="p-2 font-bold text-red-600">${M(v[0])}</td></tr>`).join("")||'<tr><td class="p-3 text-slate-400">لا توجد مبالغ متبقية</td></tr>'}</tbody></table>`;
+ if(window.lucide&&lucide.createIcons)try{lucide.createIcons()}catch(e){}
+};
+window.mgrExportCSV=function(){
+ const h=["الفاتورة","العميل","المرحلة","المسؤول","القسم","تاريخ الإنشاء","موعد التسليم","الإجمالي","المدفوع","المتبقي"];
+ const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+ const t=[h.map(q).join(",")].concat(rows.map(o=>[o.inv,o.customer,o.status,o.assignedTo,o.assignedDepartment,day(o.createdAt),o.delivery,o.totalAmount,o.paidAmount,o.remainingAmount].map(q).join(","))).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv;charset=utf-8"}));a.download="manager-report-"+day(new Date())+".csv";a.click();
+};
+window.mgrPrint=function(){const d=document.getElementById("mgrDash");document.body.classList.add("mgr-printing");window.print();setTimeout(()=>document.body.classList.remove("mgr-printing"),500)};
+const st=document.createElement("style");st.textContent="@media print{body.mgr-printing>*:not(.mgr-keep){visibility:hidden}body.mgr-printing #mgrDash,body.mgr-printing #mgrDash *{visibility:visible}body.mgr-printing #mgrDash{position:absolute;inset:0 0 auto 0;width:100%}}";document.head.appendChild(st);
+const _r=window.render;
+if(typeof _r==="function"){window.render=render=function(){const r=_r.apply(this,arguments);try{renderMgrDash()}catch(e){console.error(e)}return r}}
+document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{try{renderMgrDash()}catch(e){}},800));
+})();
+</script>
+
+<style id="xpCustomMannStyle">
+.xpm-ov{position:fixed;inset:0;z-index:2147483100;background:rgba(15,23,42,.6);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:12px;direction:rtl}
+.xpm-box{background:#fff;border-radius:16px;width:min(980px,100%);margin:auto;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:inherit}
+.xpm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.xpm-h b{font-size:16px;color:#0f172a}
+.xpm-x{border:0;background:#e2e8f0;border-radius:8px;width:32px;height:32px;font-weight:800;cursor:pointer}
+.xpm-entry{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.xpm-img{flex:1 1 280px;max-width:46%;min-width:240px;border:1px solid #e2e8f0;border-radius:12px;padding:6px;background:#f8fafc;text-align:center}
+.xpm-img img{max-width:100%;max-height:75vh;object-fit:contain;border-radius:8px}
+.xpm-fields{flex:1 1 300px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.xpm-f{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700;color:#334155}
+.xpm-f input{border:1.5px solid #cbd5e1;border-radius:8px;padding:7px;font-size:14px;font-weight:800;text-align:center}
+.xpm-f input:focus{outline:2px solid #3b82f6}
+.xpm-b{border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;font-size:13px}
+.xpm-ok{background:#16a34a;color:#fff}.xpm-no{background:#e2e8f0;color:#0f172a}.xpm-del{background:#fee2e2;color:#b91c1c}.xpm-pr{background:#2563eb;color:#fff}.xpm-wh{background:#e0e7ff;color:#3730a3}
+.xpm-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:6px;font-size:13px}
+.xpm-row img{width:38px;height:38px;object-fit:cover;border-radius:6px}
+.xpm-in{width:100%;border:1.5px solid #cbd5e1;border-radius:8px;padding:8px;font-size:13px;margin-bottom:6px}
+.xpm-new-btn{padding:3px 9px!important;font-size:11px!important}
+@media(max-width:640px){.xpm-img{max-width:100%}.xpm-fields{grid-template-columns:1fr 1fr}}
+</style>
+<script id="xpCustomMannScript">
+(function(){
+"use strict";
+var KEY="garment_custom_mannequins_v1";
+var BUILTIN=[{id:"dresses",name:"مانيكان الفساتين",icon:"👗"},{id:"sports",name:"مانيكان الرياضي",icon:"🏃"},{id:"graduation",name:"نموذج التخرج",icon:"🎓"}];
+function esc2(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||"{}");d.list=Array.isArray(d.list)?d.list:[];d.hidden=d.hidden||{};return d}catch(e){return {list:[],hidden:{}}}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){alert("تعذر الحفظ: المساحة ممتلئة. جرّب صورة أصغر.");return false}}
+function isAdmin(){try{return !!(loggedInAccount&&loggedInAccount.username==="admin")}catch(e){return false}}
+function active(){return load().list.filter(function(m){return !m.deleted})}
+function byId(id){return load().list.filter(function(m){return m.id===id})[0]}
+window.__xpCD={};
+window.xpTakeCustomDraft=function(){var d=window.__xpCD;var ks=Object.keys(d);if(!ks.length)return null;window.__xpCD={};return d};
+function overlay(inner){var o=document.createElement("div");o.className="xpm-ov";o.innerHTML='<div class="xpm-box">'+inner+'</div>';o.addEventListener("mousedown",function(e){if(e.target===o)o.remove()});document.body.appendChild(o);return o}
+function resizeImg(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=900,s=Math.min(1,m/Math.max(im.width,im.height));var c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.78))};im.onerror=function(){alert("تعذر قراءة الصورة")};im.src=r.result};r.readAsDataURL(file)}
+
+/* ===== شاشة الإدارة (للأدمن فقط) ===== */
+function openManage(){
+ if(!isAdmin()){alert("هذه الصلاحية للأدمن فقط.");return}
+ var d=load();
+ var rows=BUILTIN.map(function(b){var h=d.hidden[b.id];return '<div class="xpm-row"><span>'+b.icon+' <b>'+esc2(b.name)+'</b> <small style="color:#64748b">(أساسي)'+(h?' — محذوف من الطلبات الجديدة':'')+'</small></span><button class="xpm-b '+(h?'xpm-wh':'xpm-del')+'" data-bi="'+b.id+'">'+(h?'استرجاع':'حذف')+'</button></div>'}).join("");
+ rows+=d.list.filter(function(m){return !m.deleted}).map(function(m){return '<div class="xpm-row"><span style="display:flex;align-items:center;gap:8px">'+(m.image?'<img src="'+m.image+'">':'')+'<span>'+esc2(m.icon||"📐")+' <b>'+esc2(m.name)+'</b><br><small style="color:#64748b">'+m.fields.length+' خانة: '+esc2(m.fields.join("، "))+'</small></span></span><button class="xpm-b xpm-del" data-ci="'+esc2(m.id)+'">حذف</button></div>'}).join("");
+ var o=overlay('<div class="xpm-h"><b>⚙ إدارة المانيكانات ونماذج المقاسات</b><button class="xpm-x" data-close>✕</button></div>'+
+  '<div style="max-height:34vh;overflow:auto;margin-bottom:10px">'+rows+'</div>'+
+  '<div style="border-top:1px solid #e2e8f0;padding-top:10px"><b style="font-size:14px">➕ إضافة مانيكان جديد</b>'+
+  '<input class="xpm-in" id="xpmName" placeholder="اسم المانيكان (مثال: مانيكان الأطفال)" style="margin-top:6px">'+
+  '<input class="xpm-in" id="xpmIcon" maxlength="4" placeholder="أيقونة اختيارية (إيموجي) مثل 👶">'+
+  '<label style="font-size:12px;font-weight:700">صورة المانيكان</label><input class="xpm-in" id="xpmImg" type="file" accept="image/*">'+
+  '<label style="font-size:12px;font-weight:700">أسماء الخانات (كل خانة في سطر أو افصل بفاصلة)</label>'+
+  '<textarea class="xpm-in" id="xpmFields" rows="5" placeholder="الصدر&#10;الخصر&#10;الطول&#10;الكتف"></textarea>'+
+  '<button class="xpm-b xpm-ok" id="xpmAdd">حفظ المانيكان</button></div>');
+ o.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.hasAttribute("data-close")){o.remove();return}
+  if(t.dataset.bi){var dd=load();var id=t.dataset.bi;if(dd.hidden[id]){delete dd.hidden[id]}else{if(!confirm("حذف هذا المانيكان من الطلبات الجديدة؟ الطلبات القديمة تبقى كما هي."))return;dd.hidden[id]=1}save(dd);o.remove();sync();openManage();return}
+  if(t.dataset.ci){if(!confirm("حذف هذا المانيكان؟ الطلبات القديمة المحفوظة فيها مقاساته تبقى كما هي."))return;var d2=load();d2.list.forEach(function(m){if(m.id===t.dataset.ci)m.deleted=true});save(d2);o.remove();sync();openManage();return}
+  if(t.id==="xpmAdd"){
+   var name=o.querySelector("#xpmName").value.trim();
+   var fields=o.querySelector("#xpmFields").value.split(/[\n,،]+/).map(function(s){return s.trim()}).filter(Boolean);
+   var f=o.querySelector("#xpmImg").files[0];
+   if(!name){alert("اكتب اسم المانيكان");return}
+   if(!fields.length){alert("أضف خانة واحدة على الأقل");return}
+   if(!f){alert("اختر صورة المانيكان");return}
+   resizeImg(f,function(img){var dd=load();dd.list.push({id:"cm_"+Date.now().toString(36),name:name,icon:o.querySelector("#xpmIcon").value.trim()||"📐",image:img,fields:fields,createdAt:new Date().toISOString()});if(save(dd)){o.remove();sync();openManage()}});
+  }
+ });
+}
+
+/* ===== شاشة تعبئة المقاسات ===== */
+function openEntry(id){
+ var m=byId(id);if(!m)return;
+ var cur=(window.__xpCD[id]&&window.__xpCD[id].fields)||[];
+ var val=function(l){var x=cur.filter(function(c){return c.label===l})[0];return x?x.value:""};
+ var o=overlay('<div class="xpm-h"><b>'+esc2(m.icon||"📐")+' '+esc2(m.name)+' — تعبئة المقاسات</b><button class="xpm-x" data-close>✕</button></div>'+
+  '<div class="xpm-entry"><div class="xpm-img"><img src="'+m.image+'" alt=""></div><div class="xpm-fields">'+
+  m.fields.map(function(l,i){return '<label class="xpm-f">'+esc2(l)+'<input data-i="'+i+'" inputmode="decimal" value="'+esc2(val(l))+'"></label>'}).join("")+
+  '</div></div><div style="display:flex;gap:8px;margin-top:12px"><button class="xpm-b xpm-ok" data-save>حفظ</button><button class="xpm-b xpm-no" data-close>إلغاء</button>'+(cur.length?'<button class="xpm-b xpm-del" data-clear>مسح</button>':'')+'</div>');
+ o.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.hasAttribute("data-close")){o.remove();return}
+  if(t.hasAttribute("data-clear")){delete window.__xpCD[id];o.remove();sync();return}
+  if(t.hasAttribute("data-save")){
+   var fl=[];o.querySelectorAll("input[data-i]").forEach(function(inp){var v=inp.value.trim();if(v)fl.push({label:m.fields[inp.dataset.i],value:v})});
+   if(fl.length)window.__xpCD[id]={name:m.name,icon:m.icon||"📐",fields:fl};else delete window.__xpCD[id];
+   o.remove();sync();
+  }
+ });
+}
+
+/* ===== العرض داخل الطلب ===== */
+window.xpCustomMeasHtml=function(o){
+ var cm=o&&o.customMeasurements;if(!cm||typeof cm!=="object")return "";
+ return Object.keys(cm).map(function(id){var c=cm[id];if(!c||!c.fields||!c.fields.length)return "";var m=byId(id);
+  return '<div class="mt-3 rounded-xl border border-indigo-200 bg-indigo-50 p-2" style="margin-top:.6rem"><div style="font-size:12px;font-weight:800;color:#3730a3;margin-bottom:6px">'+esc2(c.icon||"📐")+' '+esc2(c.name)+'</div><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">'+
+   (m&&m.image?'<img src="'+m.image+'" data-xpm-zoom="'+esc2(id)+'" style="width:110px;max-height:150px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #e2e8f0;cursor:zoom-in">':'')+
+   '<div style="flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px">'+c.fields.map(function(f){return '<div style="background:#fff;border:1px solid #c7d2fe;border-radius:8px;padding:4px 6px;font-size:12px"><span style="color:#64748b">'+esc2(f.label)+'</span><br><b style="font-size:14px">'+esc2(f.value)+'</b></div>'}).join("")+'</div></div></div>'}).join("");
+};
+document.addEventListener("click",function(e){var z=e.target&&e.target.dataset&&e.target.dataset.xpmZoom;if(z){var m=byId(z);if(m)overlay('<div class="xpm-h"><b>'+esc2(m.name)+'</b><button class="xpm-x" onclick="this.closest(\'.xpm-ov\').remove()">✕</button></div><div style="text-align:center"><img src="'+m.image+'" style="max-width:100%;max-height:80vh"></div>')}});
+var _m=window.measurementFormsAttachmentHtml;
+if(typeof _m==="function"){window.measurementFormsAttachmentHtml=function(o){var a="";try{a=_m.apply(this,arguments)||""}catch(e){}return a+window.xpCustomMeasHtml(o)}}
+var _op=window.openNewOrderModal;
+if(typeof _op==="function"){window.openNewOrderModal=function(){window.__xpCD={};var r=_op.apply(this,arguments);setTimeout(sync,50);return r}}
+
+/* ===== حقن الأزرار ===== */
+function sync(){
+ var d=load(),st=document.getElementById("xpHiddenBuiltinCss");
+ if(!st){st=document.createElement("style");st.id="xpHiddenBuiltinCss";document.head.appendChild(st)}
+ var css=Object.keys(d.hidden).map(function(id){return '[data-v26-new-form="'+id+'"]{display:none!important}'}).join("");
+ if(st.textContent!==css)st.textContent=css;
+ var box=document.getElementById("v26NewMeasureButtons");
+ if(box){
+  var sig=JSON.stringify(active().map(function(m){return m.id+m.name+(window.__xpCD[m.id]?1:0)}))+isAdmin();
+  if(box.dataset.xpSig!==sig){
+   box.dataset.xpSig=sig;
+   box.querySelectorAll("[data-xpm]").forEach(function(b){b.remove()});
+   active().forEach(function(m){var b=document.createElement("button");b.type="button";b.dataset.xpm=m.id;b.className="v26-measure-btn xpm-new-btn";b.style.cssText="background:#4f46e5;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer";b.textContent=(m.icon||"📐")+" "+m.name+(window.__xpCD[m.id]?" ✓":"");b.onclick=function(){openEntry(m.id)};box.appendChild(b)});
+   if(isAdmin()){var a=document.createElement("button");a.type="button";a.dataset.xpm="admin";a.className="xpm-new-btn";a.style.cssText="background:#0f172a;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer";a.textContent="⚙ إدارة المانيكانات";a.onclick=openManage;box.appendChild(a)}
+  }
+ }
+ var row=document.getElementById("openNewOrderBtn");
+ if(row&&row.parentElement){var ex=document.getElementById("xpMannAdminBtn");
+  if(isAdmin()&&!ex){var b=document.createElement("button");b.type="button";b.id="xpMannAdminBtn";b.className="inline-flex items-center gap-2 bg-slate-800 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-sm";b.style.marginInlineStart="8px";b.textContent="⚙ إدارة المانيكانات";b.onclick=openManage;row.parentElement.appendChild(b)}
+  else if(!isAdmin()&&ex)ex.remove()}
+}
+window.xpMannSync=sync;
+setInterval(sync,1200);
+document.addEventListener("DOMContentLoaded",function(){setTimeout(sync,500)});
 })();
 </script>
 </body>
