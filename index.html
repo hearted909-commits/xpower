@@ -9008,5 +9008,116 @@ setInterval(sync,1200);
 document.addEventListener("DOMContentLoaded",function(){setTimeout(sync,500)});
 })();
 </script>
+
+<style id="xpUxStyle">
+#attachmentsModal{z-index:2147483050!important}
+.fixed.inset-0 h2,.fixed.inset-0 h3{cursor:move;touch-action:none;user-select:none}
+#xpIdleBox{position:fixed;inset:0;z-index:2147483200;background:rgba(15,23,42,.7);display:none;align-items:center;justify-content:center;direction:rtl}
+#xpIdleBox>div{background:#fff;border-radius:16px;padding:22px;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+</style>
+<div id="xpIdleBox"><div><div style="font-size:34px">⏳</div><div style="font-weight:800;font-size:16px;margin:6px 0">سيتم تسجيل خروجك بعد <span id="xpIdleSec">30</span> ثانية</div><div style="font-size:12px;color:#64748b;margin-bottom:12px">لعدم وجود نشاط على الشاشة</div><button type="button" id="xpIdleStay" style="background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer">ابقَ متصلاً</button></div></div>
+<script id="xpUxScript">
+(function(){
+"use strict";
+/* ===== 1) المرفقات: إغلاق بالضغط خارجها أو Esc أو الضغط مرة ثانية على زر المرفقات ===== */
+document.addEventListener("mousedown",function(e){
+ var m=document.getElementById("attachmentsModal");if(!m||m.classList.contains("hidden"))return;
+ if(e.target===m){m.classList.add("hidden")}
+});
+document.addEventListener("keydown",function(e){
+ if(e.key!=="Escape")return;
+ var m=document.getElementById("attachmentsModal");if(m&&!m.classList.contains("hidden")){m.classList.add("hidden");e.stopPropagation()}
+},true);
+var _sh=window.showOrderAttachments;
+if(typeof _sh==="function"){window.showOrderAttachments=function(id){
+ var m=document.getElementById("attachmentsModal");
+ if(m&&!m.classList.contains("hidden")&&m.dataset.xpOrder===String(id)){m.classList.add("hidden");return}
+ if(m)m.dataset.xpOrder=String(id);
+ return _sh.apply(this,arguments)}}
+var _ca=window.closeAttachmentsModal;
+if(typeof _ca==="function"){window.closeAttachmentsModal=function(){var m=document.getElementById("attachmentsModal");if(m)m.dataset.xpOrder="";return _ca.apply(this,arguments)}}
+
+/* ===== 2) Enter ينقل للحقل التالي ===== */
+var FORMS={orderForm:1,editOrderForm:1};
+function usable(el){
+ if(!el||el.disabled||el.readOnly)return false;
+ var t=(el.type||"").toLowerCase();
+ if(["hidden","file","button","submit","reset","checkbox","radio"].indexOf(t)>-1)return false;
+ return el.offsetParent!==null||getComputedStyle(el).position==="fixed";
+}
+document.addEventListener("keydown",function(e){
+ if(e.key!=="Enter"||e.isComposing||e.shiftKey||e.altKey)return;
+ var el=e.target;if(!el||!el.form||!FORMS[el.form.id])return;
+ var tag=el.tagName;if(tag!=="INPUT"&&tag!=="SELECT"&&tag!=="TEXTAREA")return;
+ if(tag==="TEXTAREA"&&!(e.ctrlKey||e.metaKey))return;
+ var t=(el.type||"").toLowerCase();if(t==="button"||t==="submit"||t==="file")return;
+ var list=Array.prototype.filter.call(el.form.querySelectorAll("input,select,textarea"),usable);
+ var i=list.indexOf(el);if(i<0)return;
+ e.preventDefault();e.stopPropagation();
+ var next=list[i+1];
+ if(next){next.focus();if(next.select&&next.tagName==="INPUT"){try{next.select()}catch(_){}}}
+ else{var b=el.form.querySelector('button[type="submit"]')||el.form.querySelector("button:not([type])");if(b)b.focus()}
+},true);
+
+/* ===== 3) تحريك النوافذ من عنوانها ===== */
+var drag=null,tracked=[];
+function findBox(t){
+ var el=t;
+ while(el&&el!==document.body){
+  var p=el.parentElement;
+  if(p&&p!==document.body&&p.id!=="loginScreen"){
+   var cs=getComputedStyle(p);
+   if(cs.position==="fixed"&&p.offsetWidth>=innerWidth*0.9&&p.offsetHeight>=innerHeight*0.9)return {box:el,ov:p};
+  }
+  el=p;
+ }
+ return null;
+}
+document.addEventListener("pointerdown",function(e){
+ if(e.button>0)return;
+ var t=e.target;
+ if(t.closest&&t.closest("input,textarea,select,button,a,label,video,audio,img,canvas,[contenteditable],#xpIdleBox"))return;
+ var f=findBox(t);if(!f)return;
+ var r=f.box.getBoundingClientRect();
+ if(e.clientY-r.top>70)return;
+ var cur=(f.box.style.translate||"0px 0px").split(" ");
+ drag={box:f.box,ov:f.ov,sx:e.clientX,sy:e.clientY,bx:parseFloat(cur[0])||0,by:parseFloat(cur[1])||0,r:r};
+ if(tracked.indexOf(f.box)<0)tracked.push(f.box);
+ e.preventDefault();
+},true);
+document.addEventListener("pointermove",function(e){
+ if(!drag)return;
+ var dx=e.clientX-drag.sx,dy=e.clientY-drag.sy,r=drag.r;
+ var left=r.left+dx,top=r.top+dy;
+ if(top<0)dy-=top; if(top>innerHeight-50)dy-=top-(innerHeight-50);
+ if(left>innerWidth-80)dx-=left-(innerWidth-80); if(left+r.width<80)dx+=80-(left+r.width);
+ drag.box.style.translate=(drag.bx+dx)+"px "+(drag.by+dy)+"px";
+},true);
+function end(){drag=null}
+document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
+document.addEventListener("dblclick",function(e){
+ var f=findBox(e.target);if(f&&f.box.style.translate&&!e.target.closest("input,textarea,select,button,a,label"))f.box.style.translate="";
+},true);
+setInterval(function(){tracked=tracked.filter(function(b){
+ if(!b.isConnected)return false;
+ var p=b.parentElement;
+ if(p&&getComputedStyle(p).display==="none"){b.style.translate="";return false}
+ return true})},1000);
+
+/* ===== 4) خروج تلقائي بعد 4 دقائق بدون نشاط ===== */
+var LIMIT=4*60*1000,WARN=30*1000,last=Date.now(),box=document.getElementById("xpIdleBox"),secEl=document.getElementById("xpIdleSec");
+function active(){return typeof loggedInAccount!=="undefined"&&!!loggedInAccount}
+function touch(){if(box&&box.style.display==="flex")return;last=Date.now()}
+["mousemove","mousedown","keydown","touchstart","scroll","wheel","input","click"].forEach(function(ev){document.addEventListener(ev,touch,{passive:true,capture:true})});
+document.getElementById("xpIdleStay").addEventListener("click",function(){last=Date.now();box.style.display="none"});
+setInterval(function(){
+ if(!active()){box.style.display="none";last=Date.now();return}
+ var idle=Date.now()-last,left=LIMIT-idle;
+ if(left<=0){box.style.display="none";try{logout()}catch(e){}location.reload();return}
+ if(left<=WARN){secEl.textContent=Math.ceil(left/1000);box.style.display="flex"}
+ else box.style.display="none";
+},1000);
+})();
+</script>
 </body>
 </html>
