@@ -1841,7 +1841,7 @@ if (String(firebaseConfig.apiKey).startsWith("PASTE")) {
             </div>
             <div id="employeeTaskList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
-        <section id="mgrDash" class="space-y-4">
+        <section id="mgrDash" class="space-y-4" style="display:none">
 <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200">
  <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-5 h-5 text-blue-600"></i> لوحة المدير: التقارير والمؤشرات</h3>
  <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -2252,6 +2252,8 @@ if (String(firebaseConfig.apiKey).startsWith("PASTE")) {
         <label><input type="checkbox" id="permMsgCustomerApproval" class="ml-1"> إرسال رسالة للعميل عند اعتماد الطلب</label>
         <label><input type="checkbox" id="permMsgEmployeeTransfer" class="ml-1"> إرسال رسالة للموظف عند تحويل المهمة</label>
         <label><input type="checkbox" id="permMsgCustomerReady" class="ml-1"> إرسال رسالة للعميل عند جاهزية الطلب</label>
+        <label><input type="checkbox" id="permMannequins" class="ml-1"> إدارة المانيكانات (إضافة وحذف)</label>
+        <label><input type="checkbox" id="permReports" class="ml-1"> لوحة التقارير والشارتات</label>
       </div>
     </div>
     <div class="flex justify-end gap-2">
@@ -2329,7 +2331,9 @@ const PERMISSIONS = {
     suspendAccount:"suspendAccount",
     msgCustomerApproval:"msgCustomerApproval",
     msgEmployeeTransfer:"msgEmployeeTransfer",
-    msgCustomerReady:"msgCustomerReady"
+    msgCustomerReady:"msgCustomerReady",
+    mannequins:"mannequins",
+    reports:"reports"
 };
 
 const ALL_PERMISSIONS = Object.values(PERMISSIONS);
@@ -3023,20 +3027,20 @@ function renderUsersTable(){
 function permissionLabel(p){
     return ({
         viewOwn:"مهامي",forward:"تحويل",return:"إرجاع",reception:"الاستقبال",
-        createOrder:"إدخال الطلب",edit:"تعديل",deleteOrder:"حذف الطلب",deliver:"التسليم",women:"النسائي",manage:"الإدارة",suspendAccount:"إيقاف الحساب",msgCustomerApproval:"رسالة اعتماد الطلب للعميل",msgEmployeeTransfer:"رسالة تحويل المهمة للموظف",msgCustomerReady:"رسالة جاهزية الطلب للعميل"
+        createOrder:"إدخال الطلب",edit:"تعديل",deleteOrder:"حذف الطلب",deliver:"التسليم",women:"النسائي",manage:"الإدارة",suspendAccount:"إيقاف الحساب",msgCustomerApproval:"رسالة اعتماد الطلب للعميل",msgEmployeeTransfer:"رسالة تحويل المهمة للموظف",msgCustomerReady:"رسالة جاهزية الطلب للعميل",mannequins:"إدارة المانيكانات",reports:"التقارير"
     })[p]||p;
 }
 
 function setPermissionCheckboxes(perms){
     const set=new Set(normalizePermissions(perms));
-    const map={viewOwn:"permViewOwn",forward:"permForward",return:"permReturn",reception:"permReception",createOrder:"permCreateOrder",edit:"permEdit",deleteOrder:"permDeleteOrder",deliver:"permDeliver",women:"permWomen",manage:"permManage",suspendAccount:"permSuspendAccount",msgCustomerApproval:"permMsgCustomerApproval",msgEmployeeTransfer:"permMsgEmployeeTransfer",msgCustomerReady:"permMsgCustomerReady"};
+    const map={viewOwn:"permViewOwn",forward:"permForward",return:"permReturn",reception:"permReception",createOrder:"permCreateOrder",edit:"permEdit",deleteOrder:"permDeleteOrder",deliver:"permDeliver",women:"permWomen",manage:"permManage",suspendAccount:"permSuspendAccount",msgCustomerApproval:"permMsgCustomerApproval",msgEmployeeTransfer:"permMsgEmployeeTransfer",msgCustomerReady:"permMsgCustomerReady",mannequins:"permMannequins",reports:"permReports"};
     Object.entries(map).forEach(([p,id])=>{const el=document.getElementById(id);if(el)el.checked=set.has(p);});
 }
 function setAllPermissions(value){
     document.querySelectorAll(".permission-box input[type=checkbox]").forEach(x=>x.checked=!!value);
 }
 function getPermissionCheckboxes(){
-    const map={viewOwn:"permViewOwn",forward:"permForward",return:"permReturn",reception:"permReception",createOrder:"permCreateOrder",edit:"permEdit",deleteOrder:"permDeleteOrder",deliver:"permDeliver",women:"permWomen",manage:"permManage",suspendAccount:"permSuspendAccount",msgCustomerApproval:"permMsgCustomerApproval",msgEmployeeTransfer:"permMsgEmployeeTransfer",msgCustomerReady:"permMsgCustomerReady"};
+    const map={viewOwn:"permViewOwn",forward:"permForward",return:"permReturn",reception:"permReception",createOrder:"permCreateOrder",edit:"permEdit",deleteOrder:"permDeleteOrder",deliver:"permDeliver",women:"permWomen",manage:"permManage",suspendAccount:"permSuspendAccount",msgCustomerApproval:"permMsgCustomerApproval",msgEmployeeTransfer:"permMsgEmployeeTransfer",msgCustomerReady:"permMsgCustomerReady",mannequins:"permMannequins",reports:"permReports"};
     return Object.entries(map).filter(([,id])=>document.getElementById(id)?.checked).map(([p])=>p);
 }
 
@@ -8818,7 +8822,7 @@ function line(days,a,b){const W=520,H=160,p=24,mx=Math.max(1,...a,...b),n=Math.m
  return `<svg viewBox="0 0 ${W} ${H}" class="w-full"><line x1="${p}" y1="${H-p}" x2="${W-p}" y2="${H-p}" stroke="#e2e8f0"/><text x="4" y="${p}" font-size="9" fill="#64748b">${mx}</text><polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${pts(a)}"/><polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${pts(b)}"/>${lab}</svg><div class="flex gap-4 text-xs mt-1"><span><b style="color:#2563eb">●</b> طلبات جديدة</span><span><b style="color:#10b981">●</b> تم تسليمها</span></div>`}
 function deliveredAt(o){const h=(o.history||[]).filter(x=>x.stage==="تم التسليم النهائي").pop();return h?h.timestamp:(isDone(o)?o.lastUpdated:null)}
 window.renderMgrDash=function(){
- const root=document.getElementById("mgrDash");if(!root)return;const rs=document.getElementById("receptionScreen");root.style.display=(rs&&!rs.classList.contains("hidden")&&rs.offsetParent!==null)?"":"none";if(root.style.display==="none")return;
+ const root=document.getElementById("mgrDash");if(!root)return;const rs=document.getElementById("receptionScreen");root.style.display=(rs&&!rs.classList.contains("hidden")&&rs.offsetParent!==null&&(typeof hasPermission==="function"&&hasPermission("reports")))?"":"none";if(root.style.display==="none")return;
  const all=Array.isArray(window.orders)?window.orders:(typeof orders!=="undefined"?orders:[]);
  const emps=typeof employees!=="undefined"?employees:[];
  const depSel=document.getElementById("mgrDept");
@@ -8903,7 +8907,7 @@ var BUILTIN=[{id:"dresses",name:"مانيكان الفساتين",icon:"👗"},{
 function esc2(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||"{}");d.list=Array.isArray(d.list)?d.list:[];d.hidden=d.hidden||{};return d}catch(e){return {list:[],hidden:{}}}}
 function save(d){try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){alert("تعذر الحفظ: المساحة ممتلئة. جرّب صورة أصغر.");return false}}
-function isAdmin(){try{return !!(loggedInAccount&&loggedInAccount.username==="admin")}catch(e){return false}}
+function isAdmin(){try{return !!(loggedInAccount&&(loggedInAccount.username==="admin"||hasPermission(PERMISSIONS.mannequins)))}catch(e){return false}}
 function active(){return load().list.filter(function(m){return !m.deleted})}
 function byId(id){return load().list.filter(function(m){return m.id===id})[0]}
 window.__xpCD={};
@@ -8913,7 +8917,7 @@ function resizeImg(file,cb){var r=new FileReader();r.onload=function(){var im=ne
 
 /* ===== شاشة الإدارة (للأدمن فقط) ===== */
 function openManage(){
- if(!isAdmin()){alert("هذه الصلاحية للأدمن فقط.");return}
+ if(!isAdmin()){alert("ليس لديك صلاحية إدارة المانيكانات.");return}
  var d=load();
  var rows=BUILTIN.map(function(b){var h=d.hidden[b.id];return '<div class="xpm-row"><span>'+b.icon+' <b>'+esc2(b.name)+'</b> <small style="color:#64748b">(أساسي)'+(h?' — محذوف من الطلبات الجديدة':'')+'</small></span><button class="xpm-b '+(h?'xpm-wh':'xpm-del')+'" data-bi="'+b.id+'">'+(h?'استرجاع':'حذف')+'</button></div>'}).join("");
  rows+=d.list.filter(function(m){return !m.deleted}).map(function(m){return '<div class="xpm-row"><span style="display:flex;align-items:center;gap:8px">'+(m.image?'<img src="'+m.image+'">':'')+'<span>'+esc2(m.icon||"📐")+' <b>'+esc2(m.name)+'</b><br><small style="color:#64748b">'+m.fields.length+' خانة: '+esc2(m.fields.join("، "))+'</small></span></span><button class="xpm-b xpm-del" data-ci="'+esc2(m.id)+'">حذف</button></div>'}).join("");
