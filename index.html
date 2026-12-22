@@ -1556,7 +1556,15 @@ if (String(firebaseConfig.apiKey).startsWith("PASTE")) {
 .xp-run-card>div:nth-child(2){padding:16px 20px!important;gap:12px!important;overflow:visible;min-height:0}
 .xp-run-card>div:nth-child(2)>*{flex-shrink:0}.xp-run-card{font-size:15px}.xp-run-card .text-xs{font-size:13px!important}.xp-run-card .text-\[10px\]{font-size:12px!important}.xp-run-card .text-\[11px\]{font-size:12px!important}.xp-run-card>div:nth-child(2)>div:last-child{margin-top:auto}
 .xp-run-x{position:absolute;top:8px;left:8px;z-index:2;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#334155;font-weight:800;cursor:pointer}
-</style></head>
+</style><style id="xpOverlapFix">
+/* شارة المزامنة: صف عادي تحت الهيدر على اليسار (تحت زر خروج) ويدفع المحتوى للأسفل */
+html body #xpSyncRow{display:flex!important;justify-content:flex-end!important;align-items:center;height:auto!important;min-height:0!important;padding:6px 16px 2px!important;margin:0!important;direction:rtl;overflow:visible!important}
+html body #xpSyncRow #xpSyncBadge,html body #xpSyncBadge{position:static!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important;display:inline-block!important;opacity:1;pointer-events:none}
+/* شارة العدد الحمراء: داخل بطاقة "قيد التشغيل" بدل ما تنقص من الحافة العلوية */
+#inProgressOrdersCard{position:relative}
+#inProgressOrdersCard .xpd-badge,.stats-row-single .xpd-badge{top:6px!important;left:6px!important;min-width:20px!important;height:20px!important;padding:0 5px!important;font:800 11px/20px system-ui!important;z-index:2}
+</style>
+</head>
 <body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
 <div id="loginScreen">
   <div class="login-card mx-4">
@@ -9567,6 +9575,95 @@ setInterval(function(){
  var t=new Date(s.getAttribute("data-xpt-since")).getTime();
  s.textContent="⏱ يعمل منذ "+fmt(s.getAttribute("data-xpt-since"))+" — "+dur(Date.now()-t);
 },30000);
+})();
+</script>
+
+<style id="xpArcStyle">
+#xpArcBar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px;padding:12px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:14px;direction:rtl}
+#xpArcBar label{display:flex;flex-direction:column;font-size:11px;font-weight:800;color:#475569;gap:3px}
+#xpArcBar input[type=date]{border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:13px;background:#fff;min-width:140px}
+#xpArcBar button{border:0;border-radius:10px;padding:9px 16px;font-weight:800;font-size:13px;color:#fff;cursor:pointer}
+#xpArcBar .x{background:#15803d}#xpArcBar .p{background:#b91c1c}#xpArcBar .c{background:#64748b}
+#xpArcBar .n{font-size:12px;font-weight:800;color:#0f172a;margin-inline-start:auto}
+</style>
+<script id="xpArcScript">
+(function(){
+var COLS=["رقم الفاتورة","الرقم المرجعي","العميل","الجوال","تاريخ الإنشاء","تاريخ التسليم المتفق","تاريخ التسليم الفعلي","الإجمالي","المدفوع","المتبقي","سلّمه"];
+function dstr(v){if(!v)return "";var d=new Date(v);if(isNaN(d))return String(v);
+ return d.toLocaleDateString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric"})}
+function dtstr(v){if(!v)return "";var d=new Date(v);if(isNaN(d))return String(v);
+ return d.toLocaleString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true})}
+function ymd(v){var d=new Date(v);if(isNaN(d))return "";return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function items(){
+ var f=(document.getElementById("xpArcFrom")||{}).value||"",t=(document.getElementById("xpArcTo")||{}).value||"";
+ return orders.filter(function(o){return o.status==="تم التسليم النهائي"}).filter(function(o){
+  var d=ymd(o.archivedAt||o.lastUpdated);if(!d)return !f&&!t;
+  if(f&&d<f)return false;if(t&&d>t)return false;return true
+ }).sort(function(a,b){return new Date(a.archivedAt||a.lastUpdated)-new Date(b.archivedAt||b.lastUpdated)})
+}
+function rowsOf(list){return list.map(function(o){
+ var tot=Number(o.totalAmount||0),pd=Number(o.paidAmount||0),rem=o.remainingAmount!=null?Number(o.remainingAmount):Math.max(0,tot-pd);
+ return [String(o.inv||o.id||""),(typeof refNo==="function"?refNo(o):""),o.customer||"",o.phone||"",dstr(o.createdAt),dstr(o.delivery),dtstr(o.archivedAt||o.lastUpdated),tot,pd,rem,o.archivedBy||""]
+})}
+function crcT(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t}
+var CT=crcT();function crc(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function u16(n){return [n&255,(n>>>8)&255]}function u32(n){return [n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
+function zip(files){
+ var enc=new TextEncoder(),out=[],cd=[],off=0;
+ files.forEach(function(f){
+  var nm=enc.encode(f[0]),d=enc.encode(f[1]),c=crc(d);
+  var h=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c),u32(d.length),u32(d.length),u16(nm.length),u16(0));
+  out.push(new Uint8Array(h),nm,d);
+  cd.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c),u32(d.length),u32(d.length),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
+  off+=h.length+nm.length+d.length
+ });
+ var cs=0;cd.forEach(function(x){cs+=x.length});
+ var end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cs),u32(off),u16(0)));
+ return new Blob(out.concat(cd,[end]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})
+}
+function X(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]}).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"")}
+function colL(i){return String.fromCharCode(65+i)}
+function sheet(rows){
+ var all=[COLS].concat(rows),xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols><col min="1" max="11" width="18" customWidth="1"/></cols><sheetData>';
+ all.forEach(function(r,i){xml+='<row r="'+(i+1)+'">';r.forEach(function(v,j){var ref=colL(j)+(i+1);
+  if(typeof v==="number"&&isFinite(v))xml+='<c r="'+ref+'"><v>'+v+'</v></c>';
+  else xml+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+X(v)+'</t></is></c>'});xml+='</row>'});
+ return xml+'</sheetData></worksheet>'
+}
+function dl(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+function nameBase(){var f=(document.getElementById("xpArcFrom")||{}).value,t=(document.getElementById("xpArcTo")||{}).value;
+ return "ارشيف-الطلبات"+(f?"-من-"+f:"")+(t?"-الى-"+t:"")}
+window.xpArcExcel=function(){
+ var l=items();if(!l.length){alert("لا توجد طلبات مؤرشفة ضمن هذه الفترة.");return}
+ var files=[["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+ ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+ ["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="الأرشيف" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+ ["xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+ ["xl/worksheets/sheet1.xml",sheet(rowsOf(l))]];
+ dl(zip(files),nameBase()+".xlsx")
+};
+window.xpArcPdf=function(){
+ var l=items();if(!l.length){alert("لا توجد طلبات مؤرشفة ضمن هذه الفترة.");return}
+ var f=document.getElementById("xpArcFrom").value,t=document.getElementById("xpArcTo").value;
+ var rows=rowsOf(l),tot=0,pd=0,rm=0;rows.forEach(function(r){tot+=r[7];pd+=r[8];rm+=r[9]});
+ var h='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+X(nameBase())+'</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#0f172a;margin:0}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 10px;font-size:12px;color:#475569}table{width:100%;border-collapse:collapse;font-size:10.5px}th{background:#e2e8f0;padding:6px 5px;border:1px solid #94a3b8}td{padding:5px;border:1px solid #cbd5e1;text-align:center}tr:nth-child(even) td{background:#f8fafc}tfoot td{font-weight:800;background:#e2e8f0}thead{display:table-header-group}tr{page-break-inside:avoid}</style></head><body><h1>أرشيف الطلبات المسلّمة</h1><p>'+(f||t?"الفترة: "+(f||"البداية")+" إلى "+(t||"اليوم")+" — ":"")+"عدد الطلبات: "+rows.length+'</p><table><thead><tr>'+COLS.map(function(c){return "<th>"+c+"</th>"}).join("")+"</tr></thead><tbody>"+
+ rows.map(function(r){return "<tr>"+r.map(function(v){return "<td>"+X(typeof v==="number"?v.toLocaleString("en-US"):v)+"</td>"}).join("")+"</tr>"}).join("")+
+ '</tbody><tfoot><tr><td colspan="7">الإجمالي</td><td>'+tot.toLocaleString("en-US")+"</td><td>"+pd.toLocaleString("en-US")+"</td><td>"+rm.toLocaleString("en-US")+"</td><td></td></tr></tfoot></table></body></html>";
+ var w=window.open("","_blank");
+ if(!w){alert("المتصفح منع النافذة. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");return}
+ w.document.open();w.document.write(h);w.document.close();
+ setTimeout(function(){try{w.focus();w.print()}catch(e){}},500)
+};
+window.xpArcCount=function(){var n=document.getElementById("xpArcN");if(n)n.textContent="عدد الطلبات في الفترة: "+items().length};
+window.xpArcClear=function(){document.getElementById("xpArcFrom").value="";document.getElementById("xpArcTo").value="";xpArcCount()};
+function ensure(){
+ var list=document.getElementById("deliveredOrdersList");if(!list||document.getElementById("xpArcBar"))return;
+ var bar=document.createElement("div");bar.id="xpArcBar";
+ bar.innerHTML='<label>من تاريخ<input type="date" id="xpArcFrom" onchange="xpArcCount()"></label><label>إلى تاريخ<input type="date" id="xpArcTo" onchange="xpArcCount()"></label><button type="button" class="x" onclick="xpArcExcel()">⬇ Excel</button><button type="button" class="p" onclick="xpArcPdf()">⬇ PDF</button><button type="button" class="c" onclick="xpArcClear()">مسح التواريخ</button><span class="n" id="xpArcN"></span>';
+ list.parentNode.insertBefore(bar,list);xpArcCount()
+}
+var o=window.showDeliveredOrders;
+if(typeof o==="function")window.showDeliveredOrders=function(){var r=o.apply(this,arguments);ensure();xpArcCount();return r};
 })();
 </script>
 </body>
