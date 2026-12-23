@@ -1622,6 +1622,20 @@ html body #xpSyncRow #xpSyncBadge,html body #xpSyncBadge{position:static!importa
 .xp-run-card.xp-run-women>div:first-child{background:linear-gradient(to left,#fce7f3,#fff)!important;border-color:#fbcfe8!important}
 .xp-run-card.xp-run-women .order-date-delivery:not([class*="due-"]){background:#fdf2f8;border-color:#f9a8d4}
 .xp-run-card.xp-run-women .xp-print-btn{background:#9d174d!important}
+
+/* v102: أزرار المرفقات داخل الصف وليست فوق النص */
+.attachment-actions-row button[aria-label="حذف المرفق"]{width:34px!important;min-width:34px!important;height:34px!important;padding:0!important;border-radius:999px!important}
+.attachment-actions-row button[aria-label="تعديل المرفق"]{height:34px!important;white-space:nowrap}
+
+/* v103: بطاقة الطلب تحافظ على حجم الخط؛ الملاحظات الطويلة تمرَّر داخل صندوقها */
+.xp-run-card .xp-notes{max-height:210px;overflow-y:auto}
+.xp-run-card .break-words[data-xp-user-text]{max-height:120px;overflow-y:auto}
+.xp-run-card .xp-notes::-webkit-scrollbar,.xp-run-card .break-words[data-xp-user-text]::-webkit-scrollbar{width:6px}
+.xp-run-card .xp-notes::-webkit-scrollbar-thumb,.xp-run-card .break-words[data-xp-user-text]::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:6px}
+
+/* v104: بطاقة الطلب بثلاثة أعمدة تدخل كاملة في الشاشة */
+.xp-run-grid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))!important;gap:10px!important}
+.xp-run-card .xp-notes{max-height:290px}
 </style>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
@@ -4163,9 +4177,11 @@ async function showOrderAttachments(orderId){
             const isVideo=meta.kind==="video" || type.startsWith("video/");
             const isAudio=meta.kind==="audio" || type.startsWith("audio/");
             const safeId=esc(meta.id);
-            const head=`<div class="border rounded-xl p-3 pt-10 bg-slate-50 attachment-card relative" data-attachment-card-group="__GROUP__">
-                ${canReplace?`<button type="button" aria-label="تعديل المرفق" title="استبدال المرفق" onclick="event.preventDefault();event.stopPropagation();replaceOrderAttachment('${esc(o.id)}','${safeId}')" class="absolute top-2 right-2 z-10 px-3 h-8 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-black text-xs flex items-center justify-center shadow-sm border-2 border-white">✎ تعديل</button>`:""}
-                ${canRemove?`<button type="button" aria-label="حذف المرفق" title="حذف المرفق" onclick="event.preventDefault();event.stopPropagation();deleteOneOrderAttachment('${esc(o.id)}','${safeId}')" class="absolute top-2 left-2 z-10 w-8 h-8 rounded-full bg-red-600 hover:bg-red-700 text-white font-black text-lg leading-none flex items-center justify-center shadow-sm border-2 border-white">×</button>`:""}
+            const head=`<div class="border rounded-xl p-3 bg-slate-50 attachment-card" data-attachment-card-group="__GROUP__">
+                <div class="flex items-center justify-between gap-2 mb-3 attachment-actions-row">
+                ${canReplace?`<button type="button" aria-label="تعديل المرفق" title="استبدال المرفق" onclick="event.preventDefault();event.stopPropagation();replaceOrderAttachment('${esc(o.id)}','${safeId}')" class="px-3 h-8 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-black text-xs flex items-center justify-center shadow-sm border-2 border-white">✎ تعديل</button>`:""}
+                ${canRemove?`<button type="button" aria-label="حذف المرفق" title="حذف المرفق" onclick="event.preventDefault();event.stopPropagation();deleteOneOrderAttachment('${esc(o.id)}','${safeId}')" class="w-8 h-8 shrink-0 rounded-full bg-red-600 hover:bg-red-700 text-white font-black text-lg leading-none flex items-center justify-center shadow-sm border-2 border-white">×</button>`:""}
+                </div>
                 <div class="flex items-center justify-between mb-3 gap-3">
                     <label class="flex items-center gap-2 min-w-0 cursor-pointer">
                         ${canRemove?`<input type="checkbox" data-attachment-select value="${safeId}" onchange="updateAttachmentDeleteButton()" class="w-4 h-4">`:""}
@@ -5544,10 +5560,9 @@ function xpRunCardHtml(o,arch){return `<article class="xp-run-card ${isWomenOrig
                         </div>
                         <div class="xp-run-col">
                         ${orderDatesHtml(o,false)}
-                        ${o.hasNote?`<div class="rounded-xl border border-orange-200 bg-orange-50 p-3 text-xs text-orange-900 leading-5"><div class="font-extrabold mb-1">📝 ملاحظة</div><div class="break-words" data-xp-user-text="1">${esc(o.lastNote||'')}</div></div>`:''}
-                        ${orderNotesHtml(o)}
                         <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 leading-6"><div class="font-extrabold text-slate-700 mb-1">تفاصيل الطلب</div><div class="break-words" data-xp-user-text="1">${esc(o.details||'-')}</div><div class="mt-1"><b>الحالة:</b> ${esc(arch?'تم التسليم':(o.status||'قيد التشغيل'))}</div></div>
                         </div>
+                        ${(function(){const x=(o.hasNote?`<div class="rounded-xl border border-orange-200 bg-orange-50 p-3 text-xs text-orange-900 leading-5"><div class="font-extrabold mb-1">📝 ملاحظة</div><div class="break-words" data-xp-user-text="1">${esc(o.lastNote||'')}</div></div>`:'')+orderNotesHtml(o);return String(x).trim()?`<div class="xp-run-col">${x}</div>`:'';})()}
                         </div>
                         <div class="mt-auto pt-2 border-t border-slate-100 flex flex-wrap gap-2"><button type="button" onclick="printOrderLabel('${esc(o.id)}')" class="xp-print-btn flex-1 min-w-[100px] text-white text-xs font-bold px-3 py-2.5 bg-slate-800 hover:bg-slate-900 rounded-xl">🖨️ طباعة رقم الطلب</button>${arch?`<button type="button" onclick="toggleHistoryModal(true,'${esc(o.id)}')" class="flex-1 min-w-[100px] text-blue-700 text-xs font-bold px-3 py-2.5 bg-blue-50 hover:bg-blue-100 rounded-xl">📋 سجل الطلب</button>${canRestoreFromArchive()?`<button type="button" onclick="openRestoreArchiveModal('${esc(o.id)}')" class="flex-1 min-w-[100px] text-white text-xs font-bold px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 rounded-xl">↩ إرجاع</button>`:''}${attachmentButton(o)}`:`<button type="button" onclick="toggleHistoryModal(true,'${esc(o.id)}')" class="flex-1 min-w-[100px] text-blue-700 text-xs font-bold px-3 py-2.5 bg-blue-50 hover:bg-blue-100 rounded-xl">📋 سجل الطلب</button>${(!arch&&String(o.status||"").includes("جاهز")&&hasCustomerReadyMessagePermission())?`<button type="button" onclick="openCustomerReadyWhatsApp('${esc(o.id)}')" class="flex-1 min-w-[100px] text-white text-xs font-bold px-3 py-2.5 bg-amber-500 hover:bg-amber-600 rounded-xl">💬 واتساب الجاهزية</button>`:''}${(!arch&&String(o.status||"").includes("جاهز")&&hasPermission(PERMISSIONS.deliver))?`<button type="button" onclick="revertReadyForDelivery('${esc(o.id)}')" class="flex-1 min-w-[100px] text-rose-700 text-xs font-bold px-3 py-2.5 bg-rose-50 border border-rose-200 hover:bg-rose-100 rounded-xl">↩️ إرجاع</button>`:''}<button type="button" onclick="openAddNoteModal('${esc(o.id)}')" class="flex-1 min-w-[100px] text-sky-700 text-xs font-bold px-3 py-2.5 bg-sky-50 hover:bg-sky-100 rounded-xl">📝 ملاحظة</button>${canEditOrder(o)?`<button type="button" onclick="xpOpenEdit('${esc(o.id)}')" class="flex-1 min-w-[100px] text-amber-700 text-xs font-bold px-3 py-2.5 bg-amber-50 hover:bg-amber-100 rounded-xl">✎ تعديل</button>`:''}${attachmentButton(o)}`}</div>
                         <div class="text-[11px] text-slate-400 text-center">آخر تحديث: ${formatDateTime(o.lastUpdated)}</div>
@@ -5574,7 +5589,7 @@ function xpFitRunCard(){
     if(!w||ov.style.display==="none")return;
     w.style.zoom=1;
     const r=w.getBoundingClientRect();
-    const k=Math.max(.55,Math.min(1,(window.innerHeight-24)/r.height,(window.innerWidth-24)/r.width));
+    const k=Math.max(.8,Math.min(1,(window.innerHeight-24)/r.height,(window.innerWidth-24)/r.width));
     w.style.zoom=k;
 }
 window.addEventListener("resize",xpFitRunCard);
