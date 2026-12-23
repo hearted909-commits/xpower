@@ -9548,7 +9548,7 @@ function openList(){
  document.body.appendChild(ov);
 }
 window.xpDueOpen=openList;window.xpDueRefresh=refresh;
-/* شريط داخل بطاقة الطلب + تذكير العميل */
+/* شريط داخل بطاقة الطلب + تذكير الموظف */
 var cur=null,_o=window.xpOpenRunCard;
 if(typeof _o==="function"){window.xpOpenRunCard=function(id,arch){cur=id;return _o.apply(this,arguments)}}
 var _c=window.xpCloseRunCard;
@@ -9565,9 +9565,18 @@ function strip(){
  if(ex&&ex.dataset.k===key)return;
  if(ex)ex.remove();
  var d=document.createElement("div");d.dataset.k=key;d.className="xpd-strip xpd-"+l.k;
- d.innerHTML='<span>⏰ '+E(l.t)+' — التسليم '+E(o.delivery)+'</span>'+(o.phone?'<button type="button" class="xpm-b xpm-ok" data-cw>📲 تذكير العميل</button>':'');
- var b=d.querySelector("[data-cw]");
- if(b)b.addEventListener("click",function(ev){ev.stopPropagation();try{openTrackedWhatsApp(o.id,"customerDueReminder",o.phone,msgFor(o))}catch(e){}});
+ var canEmp=false;try{canEmp=hasPermission(PERMISSIONS.msgEmployeeTransfer)}catch(e){}
+ d.innerHTML='<span>⏰ '+E(l.t)+' — التسليم '+E(o.delivery)+'</span>'+(canEmp?'<button type="button" class="xpm-b xpm-ok" data-ew>📲 تذكير الموظف</button>':'');
+ var b=d.querySelector("[data-ew]");
+ if(b)b.addEventListener("click",function(ev){ev.stopPropagation();
+  try{
+   var emp=(typeof employees!=="undefined"?employees:[]).find(function(x){return String(x.id)===String(o.assignedToEmployeeId||"")});
+   var ok=emp&&emp.phone&&String(normalizeWhatsAppNumber(emp.phone)).length>=10;
+   if(ok){
+    var lv=level(o),msg="مرحباً "+(emp.name||"")+"، تذكير بالطلب رقم "+(o.inv||o.id)+(o.referenceNumber?" (مرجع "+o.referenceNumber+")":"")+" للعميل "+(o.customer||"-")+"، موعد تسليمه "+o.delivery+(lv?" ("+lv.t+")":"")+". نرجو متابعة إنجازه في الوقت المحدد.";
+    openTrackedWhatsApp(o.id,"employeeDueReminder",emp.phone,msg)
+   }else{openEmployeeTaskWhatsApp(o.id)}
+  }catch(e){}});
  w.insertBefore(d,w.children[1]||null);
 }
 setInterval(strip,600);
