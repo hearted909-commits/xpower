@@ -1636,6 +1636,18 @@ html body #xpSyncRow #xpSyncBadge,html body #xpSyncBadge{position:static!importa
 /* v104: بطاقة الطلب بثلاثة أعمدة تدخل كاملة في الشاشة */
 .xp-run-grid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))!important;gap:10px!important}
 .xp-run-card .xp-notes{max-height:290px}
+
+/* v105: أزرار بطاقة المهمة بحجم موحد ومرتبة في شبكة */
+#employeeTaskList .v74-task-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:min(300px,46%)!important;max-width:none!important;flex:0 0 auto!important;align-self:center!important;justify-content:stretch!important;margin:0!important;padding:0!important;border:0!important}
+#employeeTaskList .v74-task-actions>*{margin:0!important;width:100%!important;min-width:0!important;height:46px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:14px!important;padding:0 8px!important;font-size:14px!important;font-weight:800!important;line-height:1!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;flex:none!important}
+#employeeTaskList .v74-task-actions>button:not(.v72-task-detail){grid-column:1/-1;order:10;font-size:13px!important}
+@media (max-width:700px){#employeeTaskList .v74-task-actions{width:100%!important}}
+
+/* v106: صفوف الطلبات القادمة من القسم النسائي بالوردي في كل القوائم */
+tr.women-row td{background:#fdf2f8!important}
+tr.women-row td:first-child{box-shadow:inset -5px 0 0 #ec4899}
+tr.women-row:hover td{background:#fbcfe8!important}
+tr.women-row.xpb-l td,tr.women-row.xpb-t td{background:#fdf2f8!important}
 </style>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
@@ -5605,14 +5617,14 @@ function renderStatusOrdersModal(listId, subtitleId, modalId, items, titleText, 
           <input id="deliveredArchiveSearch" type="search" placeholder="اكتب اسم العميل أو رقم الفاتورة أو رقم الجوال أو رقم الطلب..." oninput="filterDeliveredArchive(this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-300 focus:border-blue-400">
           <div id="deliveredArchiveSearchCount" class="text-xs text-slate-500 mt-2">عدد الطلبات: ${items.length}</div>
         </div>
-        <div id="deliveredArchiveCards" class="xp-tbl-host"><div class="xp-tbl-wrap"><table class="xp-tbl"><thead><tr><th>#</th><th>رقم الطلب</th><th>العميل</th><th>الجوال</th><th>الفاتورة</th><th>رقم المرجع</th><th>تاريخ التسليم</th><th>آخر تحديث</th><th>الحالة</th></tr></thead><tbody>${items.map((o,i)=>`<tr class="delivered-archive-card" data-search="${esc([o.customer||'',o.inv||'',o.id||'',o.phone||'',o.referenceNumber||''].join(' '))}" onclick="xpOpenRunCard('${esc(o.id)}',true)" tabindex="0" onkeydown="if(event.key==='Enter')xpOpenRunCard('${esc(o.id)}',true)"><td>${i+1}</td><td><b>${esc(o.id||'-')}</b></td><td>${esc(o.customer||'-')}${o.hasNote?' 📝':''}</td><td dir="ltr">${esc(o.phone||'-')}</td><td>${esc(o.inv||'-')}</td><td>${esc(refNo(o))}</td><td>${(window.xpDueSpan?xpDueSpan(o):esc(o.delivery))}</td><td>${formatDateTime(o.lastUpdated)}</td><td><span class="xp-st xp-st-ok">✅ تم التسليم</span></td></tr>`).join('')}</tbody></table></div>
+        <div id="deliveredArchiveCards" class="xp-tbl-host"><div class="xp-tbl-wrap"><table class="xp-tbl"><thead><tr><th>#</th><th>رقم الطلب</th><th>العميل</th><th>الجوال</th><th>الفاتورة</th><th>رقم المرجع</th><th>تاريخ التسليم</th><th>آخر تحديث</th><th>الحالة</th></tr></thead><tbody>${items.map((o,i)=>`<tr class="delivered-archive-card ${isWomenOriginOrder(o)?'women-row':''}" data-search="${esc([o.customer||'',o.inv||'',o.id||'',o.phone||'',o.referenceNumber||''].join(' '))}" onclick="xpOpenRunCard('${esc(o.id)}',true)" tabindex="0" onkeydown="if(event.key==='Enter')xpOpenRunCard('${esc(o.id)}',true)"><td>${i+1}</td><td><b>${esc(o.id||'-')}</b></td><td>${esc(o.customer||'-')}${o.hasNote?' 📝':''}</td><td dir="ltr">${esc(o.phone||'-')}</td><td>${esc(o.inv||'-')}</td><td>${esc(refNo(o))}</td><td>${(window.xpDueSpan?xpDueSpan(o):esc(o.delivery))}</td><td>${formatDateTime(o.lastUpdated)}</td><td><span class="xp-st xp-st-ok">✅ تم التسليم</span></td></tr>`).join('')}</tbody></table></div>
         </div>`:`
         <div class="mb-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
           <label for="inProgressSearch" class="flex items-center gap-2 text-sm font-extrabold text-slate-800 mb-2"><span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-700">🔍</span><span>بحث في الطلبات قيد التشغيل</span></label>
           <div class="relative"><input id="inProgressSearch" type="search" placeholder="الاسم، رقم الفاتورة، الجوال، أو رقم الطلب..." oninput="filterInProgressCards(this.value)" class="w-full rounded-xl border border-slate-200 bg-slate-50 pr-4 pl-4 py-3 text-sm outline-none focus:ring-2 focus:ring-amber-300 focus:border-amber-400"></div>
           <div id="inProgressSearchCount" class="flex justify-between items-center text-xs text-slate-500 mt-2"><span>الطلبات المعروضة</span><b class="text-slate-700">${items.length}</b></div>
         </div>
-        <div id="inProgressCardsGrid" class="xp-tbl-host"><div class="xp-tbl-wrap"><table class="xp-tbl" id="inProgressTable"><thead><tr><th>#</th><th>رقم الطلب</th><th>العميل</th><th>الجوال</th><th>الفاتورة</th><th>رقم المرجع</th><th>تاريخ التسليم</th><th>آخر تحديث</th><th>الحالة</th></tr></thead><tbody>${items.map((o,i)=>`<tr data-search="${esc([o.customer||'',o.inv||'',o.phone||'',o.id||'',o.referenceNumber||''].join(' '))}" onclick="xpOpenRunCard('${esc(o.id)}')" tabindex="0" onkeydown="if(event.key==='Enter')xpOpenRunCard('${esc(o.id)}')"><td>${i+1}</td><td><b>${esc(o.id||'-')}</b></td><td>${esc(o.customer||'-')}${o.hasNote?' 📝':''}</td><td dir="ltr">${esc(o.phone||'-')}</td><td>${esc(o.inv||'-')}</td><td>${esc(refNo(o))}</td><td>${(window.xpDueSpan?xpDueSpan(o):esc(o.delivery))}</td><td>${formatDateTime(o.lastUpdated)}</td><td><span class="xp-st">⏳ قيد التشغيل</span></td></tr>`).join('')}</tbody></table></div>
+        <div id="inProgressCardsGrid" class="xp-tbl-host"><div class="xp-tbl-wrap"><table class="xp-tbl" id="inProgressTable"><thead><tr><th>#</th><th>رقم الطلب</th><th>العميل</th><th>الجوال</th><th>الفاتورة</th><th>رقم المرجع</th><th>تاريخ التسليم</th><th>آخر تحديث</th><th>الحالة</th></tr></thead><tbody>${items.map((o,i)=>`<tr class="${isWomenOriginOrder(o)?'women-row':''}" data-search="${esc([o.customer||'',o.inv||'',o.phone||'',o.id||'',o.referenceNumber||''].join(' '))}" onclick="xpOpenRunCard('${esc(o.id)}')" tabindex="0" onkeydown="if(event.key==='Enter')xpOpenRunCard('${esc(o.id)}')"><td>${i+1}</td><td><b>${esc(o.id||'-')}</b></td><td>${esc(o.customer||'-')}${o.hasNote?' 📝':''}</td><td dir="ltr">${esc(o.phone||'-')}</td><td>${esc(o.inv||'-')}</td><td>${esc(refNo(o))}</td><td>${(window.xpDueSpan?xpDueSpan(o):esc(o.delivery))}</td><td>${formatDateTime(o.lastUpdated)}</td><td><span class="xp-st">⏳ قيد التشغيل</span></td></tr>`).join('')}</tbody></table></div>
         </div>`):`<div class="text-center py-12"><div class="text-4xl mb-3">${iconText}</div><p class="font-bold text-slate-700">${emptyText}</p><p class="text-xs text-slate-400 mt-1">${titleText}</p></div>`;
     document.getElementById(modalId)?.classList.remove('hidden');
 }
@@ -6103,7 +6115,7 @@ function showAllOrdersModal(focusSearch){
     m.style.cssText="position:fixed;inset:0;z-index:9980;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px";
     m.innerHTML=`<div style="background:#fff;border-radius:18px;width:min(1080px,98vw);height:min(86vh,760px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)">
       <div style="padding:14px 18px;background:linear-gradient(90deg,#1e293b,#334155);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px">
-        <div><div style="font-weight:900;font-size:17px">📦 كل الطلبات</div><div style="font-size:12px;opacity:.85" id="allOrdersCount">إجمالي الطلبات: ${pool.length}</div></div>
+        <div><div style="font-weight:900;font-size:17px">📦 كل الطلبات</div><div style="font-size:12px;opacity:.85" id="allOrdersCount">إجمالي الطلبات: ${pool.length}</div><div style="font-size:11px;opacity:.9;margin-top:3px">♀ الصفوف الوردية: طلبات قادمة من القسم النسائي</div></div>
         <button type="button" data-close style="background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;width:34px;height:34px;font-size:18px;cursor:pointer">✕</button>
       </div>
       <div style="padding:10px 14px;border-bottom:1px solid #e2e8f0;background:#f8fafc">
@@ -6115,7 +6127,7 @@ function showAllOrdersModal(focusSearch){
             <th style="padding:9px 10px">#</th><th style="padding:9px 10px">الفاتورة</th><th style="padding:9px 10px">رقم المرجع</th><th style="padding:9px 10px">العميل</th><th style="padding:9px 10px">الجوال</th><th style="padding:9px 10px">رقم الطلب</th><th style="padding:9px 10px">تاريخ التسليم</th><th style="padding:9px 10px">الحالة</th>
           </tr></thead>
           <tbody id="allOrdersBody">
-          ${pool.map((o,i)=>`<tr data-oid="${esc(o.id)}" data-arch="${isArch(o)?1:0}" data-search="${esc(__sNorm([o.inv,o.customer,o.phone,o.id,o.referenceNumber,o.status,o.details].join(" ")))}" tabindex="0" style="cursor:pointer;border-bottom:1px solid #e2e8f0">
+          ${pool.map((o,i)=>`<tr class="${isWomenOriginOrder(o)?'women-row':''}" data-oid="${esc(o.id)}" data-arch="${isArch(o)?1:0}" data-search="${esc(__sNorm([o.inv,o.customer,o.phone,o.id,o.referenceNumber,o.status,o.details].join(" ")))}" tabindex="0" style="cursor:pointer;border-bottom:1px solid #e2e8f0">
             <td style="padding:9px 10px;color:#94a3b8">${i+1}</td>
             <td style="padding:9px 10px;font-weight:900;color:#1e3a8a;font-size:15px">${esc(o.inv||"-")}</td>
             <td style="padding:9px 10px;color:#4338ca;font-weight:800">${esc(refNo(o))}</td>
@@ -6652,6 +6664,7 @@ Object.assign(LANGUAGE_TEXT,{"🧩 الأيقونات والأقسام الظا�
 Object.assign(LANGUAGE_TEXT,{"لا يوجد حساب": "No account", "(موقوف)": "(suspended)", "الجوال": "Phone"});
 Object.assign(LANGUAGE_TEXT,{"♀ ✓ جاهز للتسليم": "♀ ✓ Ready for Delivery"});
 Object.assign(LANGUAGE_TEXT,{"بحث في الطلبات الجاهزة للتسليم": "Search ready-for-delivery orders", "💬 واتساب الجاهزية": "💬 Readiness WhatsApp", "♀ ✓ جاهز للتسليم": "♀ ✓ Ready for Delivery", "✓ جاهز للتسليم": "✓ Ready for Delivery"});
+Object.assign(LANGUAGE_TEXT,{"♀ الصفوف الوردية: طلبات قادمة من القسم النسائي": "♀ Pink rows: orders coming from the Women’s Department"});
 const __legacyTranslate=translateText;
 const __AR=/[\u0600-\u06FF]/;
 let __fragRe=null; const __trCache=new Map();
