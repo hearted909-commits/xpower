@@ -1802,7 +1802,7 @@ html body #xpSyncRow #xpSyncBadge,html body #xpSyncBadge{position:static!importa
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">🎬 فيديوهات الطلب</label>
                                 <input type="file" id="orderVideoFile" accept="video/*" multiple class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs">
-                                <div class="text-[10px] text-slate-500 mt-1">الفيديو منفصل عن الصور ويُحفظ كمرفق مستقل بدون معاينة.</div>
+                                <div class="text-[10px] text-slate-500 mt-1">الفيديو منفصل عن الصور ويُحفظ كمرفق مستقل، ويمكنك معاينته قبل الحفظ.</div>
                             </div>
                         </div>
                         <div class="mt-3 pt-3 border-t border-slate-200">
@@ -1933,15 +1933,15 @@ html body #xpSyncRow #xpSyncBadge,html body #xpSyncBadge{position:static!importa
         <div class="overflow-x-auto"><table class="w-full min-w-[700px] text-sm text-right border-separate border-spacing-0"><thead><tr class="bg-violet-50 text-violet-900"><th class="p-3 border-b">رقم الفاتورة</th><th class="p-3 border-b">العميل</th><th class="p-3 border-b">الإجمالي</th><th class="p-3 border-b">المدفوع</th><th class="p-3 border-b">المتبقي</th></tr></thead><tbody id="accountsRows"></tbody></table></div><div id="accountsNoResults" class="hidden text-center py-8 text-slate-500">لا توجد نتائج مطابقة.</div></div>
       </div>
     </div>
-    <div id="editOrderModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden">
-            <div class="bg-blue-600 text-white p-4 flex justify-between items-center">
+    <div id="editOrderModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-3">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-5xl max-h-[92vh] overflow-y-auto">
+            <div class="bg-blue-600 text-white px-4 py-3 flex justify-between items-center sticky top-0 z-10">
                 <h3 class="font-bold flex items-center gap-2"><i data-lucide="edit-3" class="w-5 h-5"></i> تعديل بيانات الطلب</h3>
                 <div class="flex items-center gap-2"><button type="button" id="editOrderWhatsAppBtn" onclick="openEmployeeTaskWhatsApp(document.getElementById('editOrderId').value)" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg px-3 py-1.5 flex items-center gap-1.5 shadow">💬 واتساب للموظف</button><button onclick="closeEditOrderModal()" class="text-white hover:bg-blue-700 rounded p-1"><i data-lucide="x" class="w-5 h-5"></i></button></div>
             </div>
-            <form id="editOrderForm" onsubmit="saveOrderEdits(event)" class="p-6 space-y-4">
+            <form id="editOrderForm" onsubmit="saveOrderEdits(event)" class="p-4 space-y-3">
                 <input type="hidden" id="editOrderId">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">رقم الفاتورة</label>
                         <input type="text" id="editInvNum" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
@@ -1989,7 +1989,7 @@ html body #xpSyncRow #xpSyncBadge,html body #xpSyncBadge{position:static!importa
                         <label class="block text-xs font-semibold text-slate-600 mb-1">تاريخ التسليم المتوقع</label>
                         <input type="date" id="editDeliveryDate" lang="en-US" dir="ltr" required onchange="syncEditDeliveryAfterDaysFromDate()" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
-                    <div class="md:col-span-3">
+                    <div class="md:col-span-2">
                         <label class="block text-xs font-semibold text-slate-600 mb-1">تغيير المرحلة والموظف الحائز الحالي</label>
                         <select id="editAssignWorker" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                         </select>
@@ -2012,7 +2012,7 @@ html body #xpSyncRow #xpSyncBadge,html body #xpSyncBadge{position:static!importa
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">🎬 فيديوهات جديدة</label>
                             <input type="file" id="editOrderVideoFile" accept="video/*" multiple class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs">
-                            <div class="text-[10px] text-slate-500 mt-1">الفيديو منفصل عن الصور ويُحفظ كمرفق مستقل بدون معاينة.</div>
+                            <div class="text-[10px] text-slate-500 mt-1">الفيديو منفصل عن الصور ويُحفظ كمرفق مستقل، ويمكنك معاينته قبل الحفظ.</div>
                         </div>
                     </div>
                     <div class="mt-3 pt-3 border-t border-slate-200">
@@ -5622,6 +5622,7 @@ function showReadyOrders(){
                         ${o.hasNote?`<div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-xs text-amber-900"><b>ملاحظة:</b> ${esc(o.lastNote)}</div>`:''}
                         <details class="border rounded-lg p-2"><summary class="cursor-pointer text-xs font-bold text-slate-600">عرض تفاصيل الطلب</summary><div class="pt-2 text-xs text-slate-600 space-y-1"><div><b>التفاصيل:</b> ${esc(o.details||'-')}</div><div>${orderOriginHtml(o)}</div><div><b>الحالة:</b> ${esc(o.status)}</div></div></details>
                         <div class="flex flex-wrap gap-2 pt-1"><button type="button" onclick="toggleHistoryModal(true,'${esc(o.id)}')" class="text-blue-600 text-xs font-bold px-3 py-2 bg-blue-50 rounded-lg">سجل الطلب</button>
+                        ${(hasPermission(PERMISSIONS.return)&&Array.isArray(o.history)&&o.history.length>1)?`<button type="button" title="إرجاع الطلب للمرحلة السابقة (إذا تم تجهيزه بالخطأ)" onclick="closeReadyOrders();openReturnModal('${esc(o.id)}')" class="text-rose-700 text-xs font-bold px-3 py-2 bg-rose-50 border border-rose-200 rounded-lg">↩ إرجاع</button>`:''}
                         <button type="button" onclick="openAddNoteModal('${esc(o.id)}')" class="text-sky-700 text-xs font-bold px-3 py-2 bg-sky-50 rounded-lg">📝 ملاحظة</button>
                         ${canEditOrder(o)?`<button type="button" onclick="xpOpenEdit('${esc(o.id)}')" class="text-amber-700 text-xs font-bold px-3 py-2 bg-amber-50 rounded-lg">✎ تعديل</button>`:''}
                         ${hasCustomerReadyMessagePermission()?`<button type="button" onclick="openCustomerReadyWhatsApp('${esc(o.id)}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-lg">واتساب الجاهزية</button>`:''}
@@ -6123,7 +6124,6 @@ function render(){
                   ${attachmentButton(o)}
                   <button type="button" onclick="openAddNoteModal('${esc(o.id)}')" class="v72-task-detail">📝 ملاحظة${(Array.isArray(o.notes)&&o.notes.length)?` (${o.notes.length})`:''}</button>
                   ${canEditOrder(o)?`<button type="button" onclick="openEditOrderModal('${esc(o.id)}')" class="v72-task-detail">✎ تعديل</button>`:''}
-                  ${hasPermission(PERMISSIONS.women)?`<button type="button" onclick="openWomenEmployeeTransfer('${esc(o.id)}')" class="v74-women-transfer">↗ تحويل لموظفة بالقسم النسائي</button>`:""}
                 </div>
             </div>`;
         }).join("") || `<div class="col-span-2 text-center py-10 text-slate-400">لا توجد مهام موجهة لك حالياً 🎉</div>`;
@@ -6270,7 +6270,7 @@ const LANGUAGE_TEXT = {
     "🎬 فيديوهات الطلب":"🎬 Order Videos",
     "🎬 فيديوهات جديدة":"🎬 New Videos",
     "يمكنك إرفاق الملفات أو التقاط صورة مباشرة بالكاميرا، وستُضاف الصورة تلقائياً إلى مرفقات الطلب.":"You can attach files or take a photo directly with the camera; the photo will be added automatically to the order attachments.",
-    "الفيديو منفصل عن الصور ويُحفظ كمرفق مستقل بدون معاينة.":"Video is separate from images and is saved as an independent attachment without preview.",
+    "الفيديو منفصل عن الصور ويُحفظ كمرفق مستقل، ويمكنك معاينته قبل الحفظ.":"Video is separate from images and is saved as an independent attachment without preview.",
     "الصور والملفات تحفظ كمرفقات للطلب.":"Images and files are saved as order attachments.",
     "الكاميرا":"Camera",
     "اضغط للتسجيل الصوتي":"Press to record audio",
@@ -9664,6 +9664,69 @@ function ensure(){
 }
 var o=window.showDeliveredOrders;
 if(typeof o==="function")window.showDeliveredOrders=function(){var r=o.apply(this,arguments);ensure();xpArcCount();return r};
+})();
+</script>
+
+<style id="xpPreviewStyle">
+.xpp-box{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.xpp-item{position:relative;border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:6px;width:150px;box-shadow:0 2px 6px rgba(15,23,42,.06)}
+.xpp-item.wide{width:260px}
+.xpp-item img{width:100%;height:100px;object-fit:cover;border-radius:8px;cursor:zoom-in;display:block}
+.xpp-item video{width:100%;max-height:150px;border-radius:8px;background:#000;display:block}
+.xpp-item audio{width:100%;height:34px;display:block}
+.xpp-ico{height:100px;display:flex;align-items:center;justify-content:center;font-size:38px;background:#f1f5f9;border-radius:8px}
+.xpp-nm{font-size:11px;font-weight:700;color:#334155;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xpp-sz{font-size:10px;color:#64748b}
+.xpp-x{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-weight:900;font-size:14px;line-height:24px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2}
+.xpp-open{font-size:11px;font-weight:800;color:#2563eb;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0}
+#xppLightbox{position:fixed;inset:0;z-index:2147483200;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px}
+#xppLightbox img{max-width:100%;max-height:100%;border-radius:10px}
+#xppLightbox button{position:absolute;top:14px;left:14px;border:0;background:#fff;border-radius:999px;width:38px;height:38px;font-size:18px;font-weight:900;cursor:pointer}
+</style>
+<script id="xpPreviewScript">
+(function(){
+var IDS=["orderImageFile","orderVideoFile","editOrderImageFile","editOrderVideoFile"],sig={},urls={};
+function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function sz(n){return n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
+function lb(src){var l=document.getElementById("xppLightbox");
+ if(!l){l=document.createElement("div");l.id="xppLightbox";l.innerHTML='<button type="button">✕</button><img alt="">';
+  l.addEventListener("click",function(){l.style.display="none"});document.body.appendChild(l)}
+ l.querySelector("img").src=src;l.style.display="flex"}
+function boxFor(inp){var id="xpp_"+inp.id,b=document.getElementById(id);
+ if(!b){b=document.createElement("div");b.id=id;b.className="xpp-box";var host=inp.parentElement;host.appendChild(b)}
+ return b}
+function kind(f){var t=String(f.type||"").toLowerCase(),n=String(f.name||"").toLowerCase();
+ if(t.indexOf("image/")===0||/\.(jpe?g|png|gif|webp|bmp|heic)$/.test(n))return "image";
+ if(t.indexOf("video/")===0||/\.(mp4|mov|webm|mkv|3gp)$/.test(n))return "video";
+ if(t.indexOf("audio/")===0||/\.(mp3|wav|m4a|ogg|aac|opus)$/.test(n))return "audio";
+ if(t==="application/pdf"||/\.pdf$/.test(n))return "pdf";return "file"}
+function remove(inp,idx){
+ try{var dt=new DataTransfer();Array.prototype.forEach.call(inp.files,function(f,i){if(i!==idx)dt.items.add(f)});inp.files=dt.files}catch(e){inp.value=""}
+ sig[inp.id]=null;render(inp)}
+function render(inp){
+ var files=Array.prototype.slice.call(inp.files||[]),b=boxFor(inp);
+ (urls[inp.id]||[]).forEach(function(u){URL.revokeObjectURL(u)});urls[inp.id]=[];
+ b.innerHTML="";
+ files.forEach(function(f,i){
+  var k=kind(f),u=URL.createObjectURL(f);urls[inp.id].push(u);
+  var d=document.createElement("div");d.className="xpp-item"+(k==="video"||k==="audio"?" wide":"");
+  var body="";
+  if(k==="image")body='<img src="'+u+'" alt="">';
+  else if(k==="video")body='<video controls preload="metadata" playsinline src="'+u+'"></video>';
+  else if(k==="audio")body='<audio controls preload="metadata" src="'+u+'"></audio>';
+  else body='<div class="xpp-ico">'+(k==="pdf"?"📕":"📄")+'</div>';
+  d.innerHTML='<button type="button" class="xpp-x" title="إزالة">×</button>'+body+'<div class="xpp-nm" title="'+E(f.name)+'">'+E(f.name)+'</div><div class="xpp-sz">'+sz(f.size)+(k==="pdf"?' · <button type="button" class="xpp-open">فتح</button>':'')+'</div>';
+  d.querySelector(".xpp-x").onclick=function(){remove(inp,i)};
+  var im=d.querySelector("img");if(im)im.onclick=function(){lb(u)};
+  var op=d.querySelector(".xpp-open");if(op)op.onclick=function(){window.open(u,"_blank")};
+  b.appendChild(d)})
+}
+function scan(){IDS.forEach(function(id){
+ var inp=document.getElementById(id);if(!inp)return;
+ var s=Array.prototype.map.call(inp.files||[],function(f){return f.name+"|"+f.size+"|"+f.lastModified}).join(";");
+ if(s!==sig[id]){sig[id]=s;render(inp)}})}
+document.addEventListener("change",function(e){if(e.target&&IDS.indexOf(e.target.id)>-1)scan()},true);
+setInterval(scan,600);
 })();
 </script>
 </body>
