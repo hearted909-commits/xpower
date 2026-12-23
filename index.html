@@ -3433,6 +3433,17 @@ function customerOrderMessage(o){
 function employeeTaskMessage(o,emp){
     return `مرحباً ${emp?.name||"زميلنا"}، تم تحويل مهمة جديدة إليك.\nرقم الطلب: ${o.inv||o.id}.\nالرقم المرجعي: ${refNo(o)}.\nالعميل: ${o.customer||"-"}.\nتفاصيل المهمة: ${o.details||"-"}.\nتاريخ التسليم المتوقع: ${o.delivery||"-"}. يرجى مراجعة الطلب في النظام.`;
 }
+function employeeNewOrderMessage(o,emp){
+    let due=String(o.delivery||"");
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(due);
+    if(m){
+        const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3])-1);
+        const t=new Date();const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+        const x=d<today?today:d;
+        due=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+    }
+    return `مرحباً ${emp?.name||"زميلنا"}، تم تحويل مهمة جديدة إليك.\nرقم الطلب: ${o.inv||o.id}.\nالرقم المرجعي: ${refNo(o)}.\nالعميل: ${o.customer||"-"}.\nتفاصيل المهمة: ${o.details||"-"}.\nموعد إنجاز الطلب المطلوب: ${due||"-"}. يرجى مراجعة الطلب في النظام.`;
+}
 function customerReadyMessage(o){
     return `مرحباً ${o.customer||"عميلنا العزيز"}، يسعدنا إبلاغكم بأن طلبكم رقم ${o.inv||o.id} أصبح جاهزاً للتسليم. نرجو التواصل معنا لترتيب الاستلام. شكراً لثقتكم بنا.`;
 }
@@ -3528,7 +3539,7 @@ openCustomerOrderWhatsApp(orderId); // تبقى النافذة مفتوحة لإ
 });
 overlay.querySelector("#sendOrderEmployeeWhatsAppNow")?.addEventListener("click",()=>{
 if(!emp.phone){alert("لا يوجد رقم جوال للموظف "+(emp.name||"")+" — أضفه من إعدادات الموظفين.");return;}
-if(openTrackedWhatsApp(order.id,"employeeTransfer",emp.phone,employeeTaskMessage(order,emp))){
+if(openTrackedWhatsApp(order.id,"employeeTransfer",emp.phone,employeeNewOrderMessage(order,emp))){
 const t=getOrderMessageTracking(order); t.employeeTransferTo=t.employeeTransferTo||{}; t.employeeTransferTo[String(emp.id)]=new Date().toISOString(); saveOrders();
 }
 });
