@@ -9705,7 +9705,7 @@ function fmt(t){if(!t)return "—";var d=new Date(t);if(isNaN(d))return "—";
 function dur(ms){if(ms==null||isNaN(ms)||ms<0)return "—";var m=Math.floor(ms/60000);if(m<1)return "أقل من دقيقة";
  var d=Math.floor(m/1440),h=Math.floor((m%1440)/60),mm=m%60,p=[];
  if(d)p.push(d+" يوم");if(h)p.push(h+" ساعة");if(mm&&!d)p.push(mm+" دقيقة");return p.join(" و ")}
-function canStart(){try{var a=currentAccountFresh();if(!a)return false;var d=String(getAccountEmployeeDepartment(a)||"");if(a.username==="admin")return false;if(normalizePermissions(a.permissions).indexOf("manage")>-1)return false;return d.trim()!==""}catch(e){return false}}
+function canStart(o){try{if(o&&/نسائ/.test(String(o.assignedDepartment||"")+" "+String(o.status||"")+" "+String(o.assignedTo||"")))return false;var a=currentAccountFresh();if(!a)return false;var d=String(getAccountEmployeeDepartment(a)||"");if(a.username==="admin")return false;if(normalizePermissions(a.permissions).indexOf("manage")>-1)return false;return d.trim()!==""&&!/نسائ/.test(d)}catch(e){return false}}
 function done(o){var s=String(o.status||"");return s==="تم التسليم النهائي"||s.indexOf("جاهز للتسليم")>-1||s.indexOf("جاهز بالتسليم")>-1}
 function pausedOpen(h){var p=Array.isArray(h.pauses)?h.pauses:[];var l=p[p.length-1];return !!(l&&!l.resumedAt)}
 function pausedMs(h,end,now){
@@ -9726,7 +9726,7 @@ function build(o){
   rows+='<tr'+(isCur?' class="cur"':'')+'><td>'+E(h.stage||"-")+(h.isReturn?" ↩":"")+'</td><td>'+E(h.assignedTo||"-")+'</td><td>'+fmt(h.timestamp)+'</td><td>'+(st?fmt(h.startedAt):"لم يبدأ")+'</td><td>'+(st?dur(st-arr):"—")+'</td><td>'+(st?(dur(work)+((isCur&&!end&&!h.finishedAt&&!op)?" ⏳":"")+(op?" ⏸":"")):"—")+'</td><td>'+(ps>0||why?(dur(ps)+(why?'<div style="font-size:10px;color:#92400e;white-space:normal;max-width:160px">'+why+'</div>':'')):"—")+'</td></tr>'
  });
  var head="",canAct=!done(o)&&o.status!=="تم التسليم النهائي";
- if(canAct&&!cur.startedAt){if(canStart())head='<button type="button" class="xpt-btn" onclick="xpWorkStart(\''+E(o.id)+'\')">▶ بدء العمل</button>';}
+ if(canAct&&!cur.startedAt){if(canStart(o))head='<button type="button" class="xpt-btn" onclick="xpWorkStart(\''+E(o.id)+'\')">▶ بدء العمل</button>';}
  else if(canAct&&cur.startedAt&&!cur.finishedAt){
   if(pausedOpen(cur)){var pp=cur.pauses[cur.pauses.length-1];
    head='<span class="xpt-pause">⏸ متوقف منذ '+fmt(pp.at)+' — '+E(pp.reason||"")+'</span><button type="button" class="xpt-btn" onclick="xpWorkResume(\''+E(o.id)+'\')">▶ استئناف العمل</button>'}
@@ -9754,8 +9754,7 @@ if(typeof orig==="function"){
  window.openTaskDetails=function(id){var r=orig.apply(this,arguments);inject(id);return r};
 }
 window.xpWorkStart=function(id){
- if(!canStart()){alert("بدء العمل متاح لموظفي الأقسام فقط وليس للإداريين.");return}
- var c=cur(id);if(!c)return;if(c.h.startedAt){inject(id);return}
+ var c=cur(id);if(!c)return;if(!canStart(c.o)){alert("بدء العمل غير متاح للإداريين ولا للقسم النسائي.");return}if(c.h.startedAt){inject(id);return}
  var w=who();c.h.startedAt=new Date().toISOString();c.h.startedBy=w.n;c.h.startedByUsername=w.u;save(c.o)
 };
 window.xpWorkResume=function(id){
