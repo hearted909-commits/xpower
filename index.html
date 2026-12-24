@@ -2548,7 +2548,7 @@ function formatDateTime(value) {
     if (!value) return "-";
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return String(value);
-    return d.toLocaleString("ar-SA", {
+    return d.toLocaleString("ar-SA-u-ca-gregory-nu-latn", {
         year:"numeric", month:"numeric", day:"numeric",
         hour:"2-digit", minute:"2-digit", hour12:true
     });
@@ -3668,7 +3668,7 @@ async function toggleAudioRecording(mode){
         recorder.onstop=()=>{
             const mime=recorder.mimeType||"audio/webm";
             const blob=new Blob(activeAudioChunks,{type:mime});
-            const file=new File([blob],`تسجيل صوتي-${new Date().toLocaleString(currentLanguage==="en"?"en-GB":"ar-SA").replace(/[/:]/g,'-')}.${mime.includes('mp4')?'m4a':'webm'}`,{type:mime});
+            const file=new File([blob],`تسجيل صوتي-${new Date().toLocaleString(currentLanguage==="en"?"en-GB":"ar-SA-u-ca-gregory-nu-latn").replace(/[/:]/g,'-')}.${mime.includes('mp4')?'m4a':'webm'}`,{type:mime});
             const item={file,url:URL.createObjectURL(file)};
             (mode==="edit"?pendingEditAudioFiles:pendingNewAudioFiles).push(item);
             stream.getTracks().forEach(t=>t.stop());
@@ -7417,7 +7417,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   document.getElementById("customerMeasurementHistoryModal")?.addEventListener("click",e=>{if(e.target.id==="customerMeasurementHistoryModal")close()});
   // Before V26 saves a new invoice for a known customer, archive the previous visit once.
   const save=document.getElementById("v24Save");
-  save?.addEventListener("click",function(){try{const c=phone(),inv=String(document.getElementById("invNum")?.value||"").trim();if(!c||!inv)return;const s=read();s.measurementHistoryByPhone=s.measurementHistoryByPhone||{};const cur=s.customers?.[c]||{},prevInv=String(cur._lastMeasurementInvoice||"");if(hasData(cur)&&prevInv&&prevInv!==inv){s.measurementHistoryByPhone[c]=s.measurementHistoryByPhone[c]||[];if(!s.measurementHistoryByPhone[c].some(x=>String(x.invoice||"")===prevInv)){s.measurementHistoryByPhone[c].push({invoice:prevInv,customer:name()||cur._customer||"",timestamp:new Date().toISOString(),timestampLabel:new Date().toLocaleString(currentLanguage==="en"?"en-GB":"ar-SA"),actor:loggedInAccount?.name||loggedInAccount?.username||"",forms:cleanForms(cur)})}}s.customers=s.customers||{};s.customers[c]=s.customers[c]||{};s.customers[c]._lastMeasurementInvoice=inv;s.customers[c]._customer=name()||s.customers[c]._customer||"";write(s);setTimeout(renderStatus,100)}catch(e){console.error(e)}} ,true);
+  save?.addEventListener("click",function(){try{const c=phone(),inv=String(document.getElementById("invNum")?.value||"").trim();if(!c||!inv)return;const s=read();s.measurementHistoryByPhone=s.measurementHistoryByPhone||{};const cur=s.customers?.[c]||{},prevInv=String(cur._lastMeasurementInvoice||"");if(hasData(cur)&&prevInv&&prevInv!==inv){s.measurementHistoryByPhone[c]=s.measurementHistoryByPhone[c]||[];if(!s.measurementHistoryByPhone[c].some(x=>String(x.invoice||"")===prevInv)){s.measurementHistoryByPhone[c].push({invoice:prevInv,customer:name()||cur._customer||"",timestamp:new Date().toISOString(),timestampLabel:new Date().toLocaleString(currentLanguage==="en"?"en-GB":"ar-SA-u-ca-gregory-nu-latn"),actor:loggedInAccount?.name||loggedInAccount?.username||"",forms:cleanForms(cur)})}}s.customers=s.customers||{};s.customers[c]=s.customers[c]||{};s.customers[c]._lastMeasurementInvoice=inv;s.customers[c]._customer=name()||s.customers[c]._customer||"";write(s);setTimeout(renderStatus,100)}catch(e){console.error(e)}} ,true);
   setTimeout(renderStatus,200);
 })();
 </script><script id="customerPhoneAutoFillV29">
@@ -10477,7 +10477,7 @@ window.xpRestorePick=function(){
   var r=new FileReader();r.onload=function(){
    var d;try{d=JSON.parse(r.result)}catch(e){alert("الملف غير صالح.");return}
    if(!d||d.app!=="garment-orders"||!Array.isArray(d.orders)){alert("هذا الملف ليس نسخة احتياطية من هذا البرنامج.");return}
-   var when=d.createdAt?new Date(d.createdAt).toLocaleString("ar-SA"):"غير معروف";
+   var when=d.createdAt?new Date(d.createdAt).toLocaleString("ar-SA-u-ca-gregory-nu-latn"):"غير معروف";
    if(!confirm("استعادة نسخة بتاريخ: "+when+"\nعدد الطلبات فيها: "+d.orders.length+"\n\nسيتم استبدال الطلبات الموجودة في النسخة بنفس رقمها، وإضافة المفقود منها. الطلبات الأحدث غير الموجودة في النسخة لن تُحذف.\n\nسيُنزَّل أولاً نسخة من الوضع الحالي. متابعة؟"))return;
    xpBackupNow();
    var res=xpRestoreFromData(d);
@@ -10534,7 +10534,7 @@ function openPanel(){
  var l=Number(localStorage.getItem("xp_last_backup")||0);
  var p=document.createElement("div");p.id="xpBackupPanel";
  p.style.cssText="position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;direction:rtl;font-family:Tahoma,Arial";
- p.innerHTML='<div style="background:#fff;border-radius:16px;padding:20px;width:min(92vw,380px);box-shadow:0 10px 40px rgba(0,0,0,.3)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">💾 النسخ الاحتياطي</b><button type="button" id="xpBkClose" style="font-size:20px;line-height:1">×</button></div><div style="font-size:12px;color:#64748b;margin-bottom:12px">'+(l?"آخر نسخة: "+new Date(l).toLocaleString("ar-SA"):"لم تؤخذ نسخة بعد")+'</div><button type="button" id="xpBkDo" style="display:block;width:100%;padding:12px;border-radius:10px;background:#0f766e;color:#fff;font-weight:700;margin-bottom:8px">💾 أخذ نسخة احتياطية الآن</button><button type="button" id="xpBkRs" style="display:block;width:100%;padding:12px;border-radius:10px;background:#b45309;color:#fff;font-weight:700">♻ استعادة من ملف</button><div style="font-size:11px;color:#64748b;margin-top:10px;line-height:1.7">النسخة تشمل الطلبات والحسابات والموظفين والأقسام، ولا تشمل المرفقات. الاستعادة تدمج الطلبات ولا تحذف الأحدث، وتنزّل نسخة من الوضع الحالي قبل التنفيذ.</div></div>';
+ p.innerHTML='<div style="background:#fff;border-radius:16px;padding:20px;width:min(92vw,380px);box-shadow:0 10px 40px rgba(0,0,0,.3)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">💾 النسخ الاحتياطي</b><button type="button" id="xpBkClose" style="font-size:20px;line-height:1">×</button></div><div style="font-size:12px;color:#64748b;margin-bottom:12px">'+(l?"آخر نسخة: "+new Date(l).toLocaleString("ar-SA-u-ca-gregory-nu-latn"):"لم تؤخذ نسخة بعد")+'</div><button type="button" id="xpBkDo" style="display:block;width:100%;padding:12px;border-radius:10px;background:#0f766e;color:#fff;font-weight:700;margin-bottom:8px">💾 أخذ نسخة احتياطية الآن</button><button type="button" id="xpBkRs" style="display:block;width:100%;padding:12px;border-radius:10px;background:#b45309;color:#fff;font-weight:700">♻ استعادة من ملف</button><div style="font-size:11px;color:#64748b;margin-top:10px;line-height:1.7">النسخة تشمل الطلبات والحسابات والموظفين والأقسام، ولا تشمل المرفقات. الاستعادة تدمج الطلبات ولا تحذف الأحدث، وتنزّل نسخة من الوضع الحالي قبل التنفيذ.</div></div>';
  document.body.appendChild(p);
  p.onclick=function(e){if(e.target===p)closePanel()};
  p.querySelector("#xpBkClose").onclick=closePanel;
@@ -10552,5 +10552,299 @@ setInterval(ensure,1500);setTimeout(ensure,800);
 #xpArcBar #xpArcPresets .xpPre:hover{background:#dbeafe}
 #xpArcBar #xpArcPresets .xpPre.on{background:#1d4ed8;color:#fff !important;border-color:#1d4ed8}
 </style>
+
+<style id="xpInvStyle">
+#xpInv{grid-column:1/-1;border:1px solid #cbd5e1;border-radius:12px;background:#fff;padding:10px;margin-bottom:10px}
+#xpInv h4{font-weight:800;font-size:13px;color:#334155;margin-bottom:8px}
+#xpInv table{width:100%;border-collapse:collapse;font-size:13px}
+#xpInv th{background:#f1f5f9;color:#475569;padding:6px;border:1px solid #e2e8f0;font-size:11px}
+#xpInv td{padding:4px;border:1px solid #e2e8f0;vertical-align:top}
+#xpInv input{width:100%;padding:7px 6px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff;color:#0f172a}
+#xpInv input[readonly]{background:#f1f5f9}
+#xpInv .xi-t{font-weight:800;text-align:center;padding-top:10px;white-space:nowrap}
+#xpInv .xi-m{font-size:11px;margin-top:2px;font-weight:700}
+#xpInv .xi-bad{color:#dc2626}#xpInv .xi-note{color:#b45309}
+#xpInv .xi-add{margin-top:8px;padding:7px 14px;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:800;font-size:13px}
+#xpInv .xi-del{padding:6px 9px;border-radius:8px;background:#fee2e2;color:#b91c1c;font-weight:800}
+#xpInv .xi-sum{display:flex;justify-content:space-between;margin-top:8px;font-weight:800;font-size:14px;color:#0f172a}
+</style>
+<script id="xpInvoiceScript">
+(function(){
+"use strict";
+var CK="garment_items_catalog";
+function cat(){try{var a=JSON.parse(localStorage.getItem(CK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function saveCat(a){localStorage.setItem(CK,JSON.stringify(a))}
+function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(c){return String(c||"").trim().toLowerCase()}
+function find(code){var c=norm(code);if(!c)return null;return cat().filter(function(x){return norm(x.code)===c})[0]||null}
+function N(v){var n=parseFloat(v);return isFinite(n)?n:0}
+function money(n){return (Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2})}
+var box,tb;
+function rowHtml(){
+ return '<tr><td style="width:12%"><input class="xi-code" list="xpItemCodes" inputmode="text" placeholder="الكود" autocomplete="off"><div class="xi-m"></div></td>'+
+ '<td style="width:17%"><input class="xi-name" placeholder="اسم البند"></td>'+
+ '<td style="width:34%"><textarea class="xi-det" rows="2" placeholder="التفاصيل (لون، قماش، ملاحظات...)"></textarea></td>'+
+ '<td style="width:9%"><input class="xi-qty" type="number" min="1" step="1" value="1" inputmode="numeric"></td>'+
+ '<td style="width:12%"><input class="xi-price" type="number" min="0" step="any" value="" inputmode="decimal"><div class="xi-dp xi-note"></div></td>'+
+ '<td class="xi-t" style="width:11%">0</td>'+
+ '<td style="width:5%"><button type="button" class="xi-del" title="حذف البند">✕</button></td></tr>';
+}
+function addRow(focus){
+ tb.insertAdjacentHTML("beforeend",rowHtml());
+ var r=tb.lastElementChild;
+ if(focus)r.querySelector(".xi-code").focus();
+ return r;
+}
+function rows(){return [].slice.call(tb.children)}
+function readRow(r){
+ var code=r.querySelector(".xi-code").value.trim(),
+  name=r.querySelector(".xi-name").value.trim(),
+  det=r.querySelector(".xi-det").value.trim(),
+  qty=N(r.querySelector(".xi-qty").value),
+  price=N(r.querySelector(".xi-price").value),
+  hasPrice=r.querySelector(".xi-price").value!=="";
+ var it=code?find(code):null;
+ return {r:r,code:code,name:name,det:det,qty:qty,price:price,hasPrice:hasPrice,item:it,
+  empty:!code&&!name&&!det&&!hasPrice,
+  unknown:!!code&&!it}
+}
+function recalc(){
+ var list=rows().map(readRow),sum=0,pcs=0,txt=[];
+ list.forEach(function(x){
+  var r=x.r,m=r.querySelector(".xi-m"),dp=r.querySelector(".xi-dp"),nm=r.querySelector(".xi-name");
+  if(x.item){nm.readOnly=true;if(nm.value!==x.item.name)nm.value=x.item.name;x.name=x.item.name;m.textContent="";m.className="xi-m"}
+  else{nm.readOnly=false;
+   if(x.unknown){m.textContent="كود غير موجود";m.className="xi-m xi-bad"}else{m.textContent=x.code||!x.empty?"":"";m.className="xi-m"}}
+  if(x.item&&x.hasPrice&&Math.abs(x.price-N(x.item.price))>0.0001)dp.textContent="الافتراضي "+money(N(x.item.price));else dp.textContent="";
+  var line=x.qty*x.price;if(!(line>0))line=0;
+  r.querySelector(".xi-t").textContent=money(line);
+  if(!x.empty&&!x.unknown){sum+=line;pcs+=x.qty>0?x.qty:0;txt.push((x.qty>1?x.qty+"× ":"")+(x.name||"بند")+(x.det?" ("+x.det.replace(/\s*\n+\s*/g," ")+")":""))}
+ });
+ var s=document.getElementById("xpInvSum");if(s)s.textContent=money(sum)+" ر.س";
+ var tot=document.getElementById("totalAmount"),pc=document.getElementById("pieceCount"),dt=document.getElementById("itemDetails");
+ if(tot){tot.value=sum?String(Math.round(sum*100)/100):"";tot.readOnly=true;tot.dispatchEvent(new Event("input",{bubbles:true}))}
+ if(pc){pc.value=String(Math.max(1,Math.round(pcs)||1));pc.dispatchEvent(new Event("input",{bubbles:true}))}
+ if(dt&&txt.length)dt.value=txt.join(" + ");
+}
+function fillFromCode(r){
+ var code=r.querySelector(".xi-code").value,it=find(code);
+ if(it){var p=r.querySelector(".xi-price");p.value=String(N(it.price));r.querySelector(".xi-name").value=it.name}
+}
+function refreshList(){
+ var dl=document.getElementById("xpItemCodes");if(!dl)return;
+ dl.innerHTML=cat().filter(function(x){return x.active!==false}).map(function(x){return '<option value="'+E(x.code)+'">'+E(x.name)+' — '+E(x.price)+'</option>'}).join("");
+}
+function build(){
+ var f=document.getElementById("orderForm");if(!f||document.getElementById("xpInv"))return;
+ box=document.createElement("div");box.id="xpInv";
+ box.innerHTML='<h4>🧾 بنود الفاتورة</h4><datalist id="xpItemCodes"></datalist><div style="overflow-x:auto"><table><thead><tr><th>الكود</th><th>البند</th><th>التفاصيل</th><th>الكمية</th><th>سعر المفرد</th><th>الإجمالي</th><th></th></tr></thead><tbody id="xpInvBody"></tbody></table></div><button type="button" class="xi-add">+ إضافة بند</button><div class="xi-sum"><span>إجمالي الفاتورة</span><span id="xpInvSum">0 ر.س</span></div>';
+ var foot=f.querySelector(".nfFooter");f.insertBefore(box,foot||null);
+ tb=box.querySelector("#xpInvBody");addRow(false);refreshList();recalc();
+ box.querySelector(".xi-add").onclick=function(){addRow(true)};
+ box.addEventListener("input",function(e){
+  var t=e.target,r=t.closest("tr");if(!r)return;
+  if(t.classList.contains("xi-det")){t.style.height="auto";t.style.height=Math.max(48,t.scrollHeight+2)+"px"}
+  if(t.classList.contains("xi-code"))fillFromCode(r);
+  recalc()});
+ box.addEventListener("change",function(e){var t=e.target,r=t.closest("tr");if(r&&t.classList.contains("xi-code")){fillFromCode(r);recalc()}});
+ box.addEventListener("click",function(e){
+  if(e.target.classList.contains("xi-del")){var r=e.target.closest("tr");r.remove();if(!rows().length)addRow(false);recalc()}});
+ box.addEventListener("keydown",function(e){
+  if(e.key!=="Enter")return;var t=e.target;if(t.tagName!=="INPUT")return;
+  e.preventDefault();var r=t.closest("tr");
+  var order=["xi-code","xi-qty","xi-price"];
+  var i=-1;order.forEach(function(c,k){if(t.classList.contains(c))i=k});
+  if(i>=0&&i<order.length-1){var n=r.querySelector("."+order[i+1]);n.focus();if(n.select)n.select()}
+  else{var last=rows()[rows().length-1];if(r===last&&!readRow(r).empty)addRow(true);else{var nx=r.nextElementSibling;if(nx)nx.querySelector(".xi-code").focus()}}
+ });
+}
+function snapshot(){
+ return rows().map(readRow).filter(function(x){return !x.empty}).map(function(x){
+  return {code:x.code,name:x.name||(x.item&&x.item.name)||"",details:x.det,qty:x.qty,price:x.price,
+   defaultPrice:x.item?N(x.item.price):null,total:Math.round(x.qty*x.price*100)/100}});
+}
+function validate(){
+ var list=rows().map(readRow).filter(function(x){return !x.empty});
+ if(!list.length)return "أضف بنداً واحداً على الأقل في الفاتورة.";
+ for(var i=0;i<list.length;i++){var x=list[i];
+  if(x.unknown)return "الكود \""+x.code+"\" غير موجود في قائمة الأصناف. صحّح الكود أو امسحه واكتب اسم البند يدوياً.";
+  if(!x.name&&!(x.item&&x.item.name))return "اكتب اسم البند أو اختر كوداً في كل صف.";
+  if(!(x.qty>0))return "الكمية يجب أن تكون 1 أو أكثر.";
+  if(!x.hasPrice)return "حدد سعر المفرد لكل بند.";
+  if(x.price<0)return "سعر المفرد غير صحيح."}
+ return "";
+}
+function reset(){if(!tb)return;tb.innerHTML="";addRow(false);recalc();var tot=document.getElementById("totalAmount");if(tot)tot.readOnly=true}
+function hook(){
+ var o=window.createOrder;if(typeof o!=="function"||o.__xpInv)return;
+ var w=async function(ev){
+  var msg=validate();
+  if(msg){if(ev&&ev.preventDefault)ev.preventDefault();alert(msg);return false}
+  recalc();
+  var snap=snapshot(),before=orders.length,ids=orders.map(function(x){return x.id});
+  var r=await o.apply(this,arguments);
+  if(orders.length>before){
+   var n=orders.filter(function(x){return ids.indexOf(x.id)<0})[0]||orders[orders.length-1];
+   if(n){n.items=snap;try{saveOrders()}catch(e){}}
+   reset();
+  }
+  return r;
+ };
+ w.__xpInv=1;window.createOrder=w;
+}
+function init(){build();hook();refreshList()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,50)});else setTimeout(init,50);
+setInterval(function(){if(!document.getElementById("xpInv"))build();hook();refreshList()},2000);
+window.xpInvRefreshCodes=refreshList;
+})();
+</script>
+<script id="xpItemsAdminScript">
+(function(){
+"use strict";
+var CK="garment_items_catalog";
+function isAdm(){try{var a=currentAccountFresh();return !!a&&a.username==="admin"}catch(e){return false}}
+function cat(){try{var a=JSON.parse(localStorage.getItem(CK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){localStorage.setItem(CK,JSON.stringify(a));if(window.xpInvRefreshCodes)window.xpInvRefreshCodes()}
+function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ensure(){
+ var c=document.getElementById("xpItemsCard");
+ if(!isAdm()){if(c)c.style.display="none";return}
+ if(c){c.style.display="";return}
+ var ref=document.getElementById("xpBackupCard")||document.getElementById("trashOrdersCard");if(!ref)return;
+ c=document.createElement("div");c.id="xpItemsCard";c.setAttribute("role","button");c.tabIndex=0;
+ c.className="bg-white p-4 rounded-xl shadow-sm border border-amber-300 flex items-center justify-between cursor-pointer hover:bg-amber-50 transition";
+ c.innerHTML='<div><p class="text-xs font-semibold text-amber-700">أصناف الفاتورة</p><h4 class="text-sm font-bold text-amber-700">الأكواد والأسعار</h4></div><div class="bg-amber-100 text-amber-600 p-2.5 rounded-lg text-2xl leading-none">🏷️</div>';
+ ref.parentNode.insertBefore(c,ref.nextSibling);
+}
+function close(){var p=document.getElementById("xpItemsPanel");if(p)p.remove()}
+function render(){
+ var p=document.getElementById("xpItemsPanel");if(!p)return;
+ var a=cat();
+ p.querySelector("#xpItemsBody").innerHTML=a.length?a.map(function(x,i){
+  var on=x.active!==false;
+  return '<tr data-i="'+i+'" style="'+(on?'':'opacity:.5')+'"><td style="font-weight:800;direction:ltr;text-align:center">'+E(x.code)+'</td>'+
+  '<td><input class="it-n" value="'+E(x.name)+'"></td><td><input class="it-p" type="number" min="0" step="any" value="'+E(x.price)+'"></td>'+
+  '<td style="white-space:nowrap"><button type="button" class="it-s" style="background:#0f766e;color:#fff;border-radius:8px;padding:5px 9px;font-weight:700">حفظ</button> <button type="button" class="it-t" style="background:'+(on?'#b45309':'#15803d')+';color:#fff;border-radius:8px;padding:5px 9px;font-weight:700">'+(on?'إيقاف':'تفعيل')+'</button></td></tr>'}).join(""):
+  '<tr><td colspan="4" style="text-align:center;color:#64748b;padding:14px">لا توجد أصناف بعد. أضف أول صنف من الأعلى.</td></tr>';
+}
+function open(){
+ if(!isAdm())return;close();
+ var p=document.createElement("div");p.id="xpItemsPanel";
+ p.style.cssText="position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;direction:rtl;font-family:Tahoma,Arial;padding:10px";
+ p.innerHTML='<style>#xpItemsPanel input{padding:7px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;width:100%;color:#0f172a;background:#fff}#xpItemsPanel th{background:#f1f5f9;padding:6px;font-size:12px;border:1px solid #e2e8f0}#xpItemsPanel td{padding:4px;border:1px solid #e2e8f0}</style>'+
+ '<div style="background:#fff;border-radius:16px;padding:18px;width:min(96vw,640px);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3)">'+
+ '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">🏷️ أصناف الفاتورة</b><button type="button" id="xpItClose" style="font-size:22px;line-height:1">×</button></div>'+
+ '<div style="display:grid;grid-template-columns:90px 1fr 110px auto;gap:6px;align-items:end;margin-bottom:10px"><label style="font-size:11px;font-weight:700">الكود<input id="xpItCode" placeholder="101" style="direction:ltr"></label><label style="font-size:11px;font-weight:700">اسم الصنف<input id="xpItName" placeholder="ثوب"></label><label style="font-size:11px;font-weight:700">السعر<input id="xpItPrice" type="number" min="0" step="any" placeholder="0"></label><button type="button" id="xpItAdd" style="background:#1d4ed8;color:#fff;border-radius:10px;padding:9px 14px;font-weight:800">+ إضافة</button></div>'+
+ '<div style="overflow:auto;flex:1"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="width:80px">الكود</th><th>الاسم</th><th style="width:110px">السعر الافتراضي</th><th></th></tr></thead><tbody id="xpItemsBody"></tbody></table></div>'+
+ '<div style="font-size:11px;color:#64748b;margin-top:8px;line-height:1.7">الكود لا يتغير بعد إضافته. لإيقاف صنف استخدم «إيقاف» ولا يُحذف. تغيير السعر الافتراضي يؤثر على الطلبات الجديدة فقط، ولا يغيّر الطلبات المحفوظة.</div></div>';
+ document.body.appendChild(p);render();
+ p.addEventListener("mousedown",function(e){if(e.target===p)close()});
+ p.querySelector("#xpItClose").onclick=close;
+ p.querySelector("#xpItAdd").onclick=function(){
+  var code=p.querySelector("#xpItCode").value.trim(),name=p.querySelector("#xpItName").value.trim(),pr=p.querySelector("#xpItPrice").value;
+  if(!code||!name||pr===""){alert("أدخل الكود والاسم والسعر.");return}
+  if(Number(pr)<0||!isFinite(Number(pr))){alert("السعر غير صحيح.");return}
+  var a=cat();
+  if(a.some(function(x){return String(x.code).trim().toLowerCase()===code.toLowerCase()})){alert("هذا الكود مستخدم من قبل.");return}
+  a.push({code:code,name:name,price:Number(pr),active:true,createdAt:new Date().toISOString()});save(a);
+  p.querySelector("#xpItCode").value="";p.querySelector("#xpItName").value="";p.querySelector("#xpItPrice").value="";render();p.querySelector("#xpItCode").focus()};
+ p.querySelector("#xpItemsBody").addEventListener("click",function(e){
+  var tr=e.target.closest("tr");if(!tr||tr.dataset.i==null)return;var i=Number(tr.dataset.i),a=cat();if(!a[i])return;
+  if(e.target.classList.contains("it-s")){
+   var n=tr.querySelector(".it-n").value.trim(),pr=tr.querySelector(".it-p").value;
+   if(!n||pr===""||Number(pr)<0){alert("أدخل اسماً وسعراً صحيحين.");return}
+   a[i].name=n;a[i].price=Number(pr);save(a);render()}
+  else if(e.target.classList.contains("it-t")){a[i].active=a[i].active===false;save(a);render()}});
+}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#xpItemsCard"))open()});
+document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.id==="xpItemsCard"){e.preventDefault();open()}});
+setInterval(ensure,1500);setTimeout(ensure,900);
+})();
+</script>
+
+<style id="xpInvBig">
+#newOrderModal #xpInv{grid-column:1/-1!important;width:100%;padding:12px}
+#newOrderModal #xpInv h4{font-size:15px}
+#newOrderModal #orderForm>#xpInv{grid-column:1/-1!important;order:5}
+#newOrderModal #orderForm>.nfFooter{order:9}
+#newOrderModal #xpInv table{min-width:0;table-layout:fixed;width:100%}
+#newOrderModal #xpInv>div{overflow-x:visible!important}
+#newOrderModal #orderForm .nfPane1>div:has(#custName){grid-column:1/-1!important}
+#newOrderModal #orderForm .nfPane1>div:has(#custPhone){grid-column:1/-1!important}
+#newOrderModal #xpPhone input.xpPh{min-height:40px!important}
+#newOrderModal #xpInv th{font-size:12px;padding:8px}
+#newOrderModal #xpInv th:nth-child(1){width:12%}#newOrderModal #xpInv th:nth-child(2){width:17%}#newOrderModal #xpInv th:nth-child(3){width:34%}#newOrderModal #xpInv th:nth-child(4){width:9%}#newOrderModal #xpInv th:nth-child(5){width:12%}#newOrderModal #xpInv th:nth-child(6){width:11%}#newOrderModal #xpInv th:nth-child(7){width:5%}
+#newOrderModal #xpInv td{padding:5px}
+#newOrderModal #xpInv input{height:auto!important;min-height:42px!important;font-size:15px!important;font-weight:600;padding:6px 8px!important;border-radius:8px!important;color:#0f172a!important}
+#newOrderModal #xpInv textarea{width:100%;min-height:48px;padding:8px 10px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;line-height:1.6;background:#fff;color:#0f172a;resize:vertical;font-family:inherit;display:block}
+#newOrderModal #xpInv .xi-t{font-size:15px;padding-top:14px}
+#newOrderModal #xpInv textarea.xi-det{min-height:52px}
+#newOrderModal #xpInv .xi-m,#newOrderModal #xpInv .xi-dp{font-size:11px!important;display:block!important}
+#newOrderModal #xpInv .xi-add{font-size:14px;padding:9px 18px}
+#newOrderModal #xpInv .xi-sum{font-size:16px}
+#newOrderModal #xpPhone{display:flex;gap:3px;direction:ltr;width:100%}
+#newOrderModal #xpPhone input.xpPh{flex:1 1 0;min-width:0;width:100%!important;height:38px!important;padding:0!important;text-align:center;font-size:17px!important;font-weight:800!important;border:1.5px solid #94a3b8!important;border-radius:8px!important;background:#fff!important;color:#0f172a!important}
+#newOrderModal #xpPhone input.xpPh.pre{background:#f1f5f9!important;color:#64748b!important}
+#newOrderModal #xpPhone input.xpPh:focus{border-color:#2563eb!important;box-shadow:0 0 0 2px rgba(37,99,235,.25)}
+#newOrderModal #xpPhone input.xpPh.ok{border-color:#16a34a!important}
+#newOrderModal #xpPhoneMsg{font-size:11px;font-weight:700;margin-top:2px;min-height:14px}
+</style>
+<script id="xpPhoneBoxes">
+(function(){
+"use strict";
+var N=10,boxes=[],hid=null,wrap=null,msg=null,mouse=false;
+function dig(s){return String(s||"").replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632)}).replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-1776)}).replace(/\D/g,"")}
+function norm(s){var d=dig(s);if(d.indexOf("00")===0)d=d.slice(2);if(d.indexOf("966")===0)d="0"+d.slice(3);else if(d.length===9&&d.charAt(0)==="5")d="0"+d;return d.slice(0,N)}
+function joined(){return boxes.map(function(b){return b.value}).join("")}
+function show(d){for(var i=0;i<N;i++){boxes[i].value=d.charAt(i)||"";boxes[i].classList.toggle("pre",i<2&&d.length<=2)}}
+function ui(){var d=joined();
+ boxes.forEach(function(b){b.classList.toggle("ok",d.length===N&&/^05/.test(d))});
+ if(!msg)return;
+ if(d.length<=2){msg.textContent="";msg.style.color="#64748b"}
+ else if(d.length<N){msg.textContent="أدخلت "+d.length+" من 10 أرقام";msg.style.color="#b45309"}
+ else if(!/^05/.test(d)){msg.textContent="الرقم يجب أن يبدأ بـ 05";msg.style.color="#dc2626"}
+ else{msg.textContent="✓ رقم صحيح";msg.style.color="#16a34a"}}
+function push(){var d=joined(),v=d.length<=2?"":d;if(hid.value!==v){hid.value=v;hid.dispatchEvent(new Event("input",{bubbles:true}));hid.dispatchEvent(new Event("change",{bubbles:true}))}ui()}
+function fill(from,d){for(var i=0;i<d.length&&from+i<N;i++)boxes[from+i].value=d.charAt(i);
+ for(var j=0;j<N;j++)boxes[j].classList.remove("pre");push()}
+function build(){
+ hid=document.getElementById("custPhone");if(!hid||document.getElementById("xpPhone"))return;
+ wrap=document.createElement("div");wrap.id="xpPhone";
+ for(var i=0;i<N;i++){(function(i){
+  var b=document.createElement("input");b.type="text";b.className="xpPh";b.maxLength=1;b.inputMode="numeric";b.autocomplete="off";b.setAttribute("aria-label","الرقم "+(i+1));
+  b.addEventListener("mousedown",function(){mouse=true;setTimeout(function(){mouse=false},300)});
+  b.addEventListener("focus",function(){
+   if(!mouse&&i<2&&joined().length<=2){boxes[2].focus();return}
+   b.select()});
+  b.addEventListener("input",function(){
+   var d=dig(b.value);
+   if(!d){b.value="";boxes.forEach(function(x){x.classList.remove("pre")});push();return}
+   b.value=d.charAt(d.length-1);b.classList.remove("pre");
+   if(i===0&&boxes[1].value===""){}
+   push();if(i<N-1)boxes[i+1].focus()});
+  b.addEventListener("keydown",function(e){
+   if(e.key==="Backspace"&&!b.value&&i>0){boxes[i-1].focus();boxes[i-1].value="";boxes.forEach(function(x){x.classList.remove("pre")});push();e.preventDefault()}
+   else if(e.key==="ArrowLeft"&&i>0){boxes[i-1].focus();e.preventDefault()}
+   else if(e.key==="ArrowRight"&&i<N-1){boxes[i+1].focus();e.preventDefault()}
+   else if(e.key==="Enter"){e.preventDefault()}});
+  b.addEventListener("paste",function(e){
+   var t=(e.clipboardData||window.clipboardData).getData("text");var d=norm(t);
+   if(!d)return;e.preventDefault();show("");fill(0,d);boxes[Math.min(d.length,N-1)].focus()});
+  boxes.push(b);wrap.appendChild(b)})(i)}
+ msg=document.createElement("div");msg.id="xpPhoneMsg";
+ hid.style.display="none";
+ hid.parentNode.insertBefore(wrap,hid.nextSibling);wrap.parentNode.insertBefore(msg,wrap.nextSibling);
+ show(norm(hid.value)||"05");if(!norm(hid.value))show("05");ui();
+}
+function sync(){
+ if(!hid||!document.getElementById("xpPhone")){build();return}
+ var v=norm(hid.value),cur=joined(),curV=cur.length<=2?"":cur;
+ var inBox=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("xpPh");
+ if(v!==curV&&!inBox){show(v||"05");ui()}
+}
+setInterval(sync,300);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(build,80)});else setTimeout(build,80);
+})();
+</script>
 </body>
 </html>
