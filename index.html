@@ -11155,7 +11155,7 @@ if(typeof origSave==="function"){
 })();
 </script>
 <style id="xpInvTidyCss">
-#xpEInv table,#newOrderModal #orderForm #xpInv table{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:0 6px}
+#xpEInv table,#newOrderModal #orderForm #xpInv table{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:0 16px}
 #xpEInv th,#newOrderModal #orderForm #xpInv th{background:#f1f5f9;color:#475569;font-size:12px;font-weight:800;padding:8px 6px;text-align:center;border:0;height:36px}
 #xpEInv th:first-child,#newOrderModal #orderForm #xpInv th:first-child{border-radius:0 10px 10px 0}
 #xpEInv th:last-child,#newOrderModal #orderForm #xpInv th:last-child{border-radius:10px 0 0 10px}
@@ -11177,6 +11177,32 @@ if(typeof origSave==="function"){
 #xpEInv .xe-note,#xpEInv .xe-m,#newOrderModal #orderForm #xpInv .xi-dp,#newOrderModal #orderForm #xpInv .xi-m{font-size:11px;line-height:1.3;margin-top:3px;text-align:center}
 #xpEInv .xe-add,#newOrderModal #orderForm #xpInv .xi-add,#xpEInv .xe-auto{height:42px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
 #xpEInv .xe-auto{margin-right:8px;margin-top:8px}
+
+#xpEInv td,#newOrderModal #orderForm #xpInv td{position:relative;height:44px}
+#xpEInv td.xe-t,#newOrderModal #orderForm #xpInv td.xi-t{height:44px!important;box-sizing:border-box}
+#xpEInv .xe-note,#xpEInv .xe-m,#newOrderModal #orderForm #xpInv .xi-dp,#newOrderModal #orderForm #xpInv .xi-m{position:absolute!important;left:4px;right:4px;top:46px;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xpEInv tbody tr,#newOrderModal #orderForm #xpInv tbody tr{height:44px}
+#xpEInv th:nth-child(3),#newOrderModal #orderForm #xpInv th:nth-child(3){width:11%}
+#xpEInv th:nth-child(4),#newOrderModal #orderForm #xpInv th:nth-child(4){width:15%}
+#xpEInv th:nth-child(5),#newOrderModal #orderForm #xpInv th:nth-child(5){width:13%}
+#xpEInv th:nth-child(1),#newOrderModal #orderForm #xpInv th:nth-child(1){width:25%}
+#xpEInv th:nth-child(2),#newOrderModal #orderForm #xpInv th:nth-child(2){width:29%}
+</style>
+<style id="xpEditFormTidy">
+#editOrderForm>.grid>div:has(>#editCustPhone),#editOrderForm>.grid>div:has(>#xpPhone_edit){grid-column:span 2}
+#editOrderForm>.grid{display:grid;align-items:start}
+#editOrderForm>.grid>div>label{display:block;margin-bottom:6px!important;font-size:12px;font-weight:800;color:#475569}
+#editOrderForm>.grid input:not([type=hidden]):not(.xpPh),#editOrderForm>.grid select{box-sizing:border-box;height:46px!important;min-height:46px!important;padding:0 12px!important;border:1.5px solid #94a3b8!important;border-radius:10px!important;font-size:15px!important;font-weight:700;color:#0f172a;width:100%}
+#editOrderForm>.grid input[readonly]{background:#f1f5f9!important}
+#editOrderForm>.grid input[type=date]{text-align:center}
+#editOrderForm>.grid .flex.items-center.gap-2{gap:8px}
+#editOrderForm #xpPhone_edit{gap:5px;direction:ltr}
+#editOrderForm #xpPhone_edit input.xpPh{box-sizing:border-box!important;height:46px!important;min-height:46px!important;padding:0!important;min-width:0;aspect-ratio:auto;border-radius:10px!important;font-size:19px!important;font-weight:800!important;border:1.5px solid #94a3b8!important}
+#editOrderForm #xpPhone_edit input.xpPh.ok{border-color:#16a34a!important}
+#editOrderForm #xpPhone_edit input.xpPh.pre{background:#f1f5f9!important;color:#64748b!important}
+#xpPhoneMsg_edit{font-size:12px;margin-top:4px;min-height:16px}
+#xpEDelNote{line-height:1.5}
+#empForm #xpPhone_emp input.xpPh{box-sizing:border-box!important;padding:0!important;height:42px!important;border-radius:10px!important;font-size:18px!important}
 </style>
 <style id="xpBoardStyle">
 #xpBoard{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
