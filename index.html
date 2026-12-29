@@ -3431,9 +3431,7 @@ function customerOrderMessage(o){
     const money=n=>Math.round(Number(n||0)).toLocaleString("en-US",{maximumFractionDigits:0})+" ريال";
     return `مرحباً ${o.customer||"عميلنا العزيز"}، نؤكد استلام طلبكم رقم ${o.inv||o.id}.\nتفاصيل الطلب: ${o.details||"-"}.\nتاريخ التسليم المتوقع: ${o.delivery||"-"}.\nإجمالي قيمة الفاتورة: ${money(total)}.\nالمبلغ المدفوع: ${money(paid)}.\nالمبلغ المتبقي: ${money(remaining)}.\nشكراً لثقتكم بنا.`;
 }
-function employeeTaskMessage(o,emp){
-    return `مرحباً ${emp?.name||"زميلنا"}، تم تحويل مهمة جديدة إليك.\nرقم الطلب: ${o.inv||o.id}.\nالرقم المرجعي: ${refNo(o)}.\nالعميل: ${o.customer||"-"}.\nتفاصيل المهمة: ${o.details||"-"}.\nتاريخ التسليم المتوقع: ${o.delivery||"-"}. يرجى مراجعة الطلب في النظام.`;
-}
+function employeeTaskMessage(o,emp){ return employeeNewOrderMessage(o,emp); }
 function employeeNewOrderMessage(o,emp){
     let due=String(o.delivery||"");
     const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(due);
@@ -4343,6 +4341,7 @@ function applyWorkload(o,emp){
     return `\n${plan.text}`;
 }
 function previewWorkload(){
+    if(window.__newDelManual){const _h=document.getElementById("workloadHint");if(_h)_h.textContent="تاريخ التسليم محدد يدوياً ولن يتغير تلقائياً.";return;}
     const route=resolveRouteValue(document.getElementById("assignFirstWorker")?.value);
     const hint=document.getElementById("workloadHint");
     const deptName=(route&&route.department)||((departments[0]||{}).name)||"";
@@ -4352,6 +4351,7 @@ function previewWorkload(){
     if(hint)hint.textContent=plan.text;
 }
 document.addEventListener("change",e=>{if(e.target.id==="assignFirstWorker")previewWorkload();});
+["input","change"].forEach(ev=>document.addEventListener(ev,e=>{if(e.isTrusted&&e.target&&(e.target.id==="deliveryDate"||e.target.id==="deliveryAfterDays"))window.__newDelManual=true;},true));
 
 function localDateOnly(date=new Date()){
     const d=new Date(date);
@@ -4412,6 +4412,7 @@ function calculateDaysFromDeliveryDate(value){
 function openNewOrderModal(){
     const m=document.getElementById("newOrderModal");if(!m)return;
     m.style.display="block";document.body.style.overflow="hidden";m.scrollTop=0;
+    window.__newDelManual=false;
     if(typeof previewWorkload==="function")previewWorkload();
     setTimeout(()=>document.getElementById("custName")?.focus?.(),50);
 }
@@ -4568,6 +4569,7 @@ async function createOrder(e){
         totalAmount:total,paidAmount:paid,remainingAmount:remaining,
         delivery:document.getElementById("deliveryDate").value,
         deliveryAfterDays:Math.max(0,Math.floor(Number(document.getElementById("deliveryAfterDays")?.value)||0)),
+        deliveryManual:!!window.__newDelManual,
         details:document.getElementById("itemDetails").value.trim(),
         status:route.stage,
         assignedTo:route.display,
@@ -4664,6 +4666,7 @@ async function createOrder(e){
     closeNewOrderModal();
     assignNextInvoiceNumber();
     const newDeliveryAfterDays=document.getElementById("deliveryAfterDays");
+    window.__newDelManual=false;
     if(newDeliveryAfterDays){previewWorkload();}
     if (document.getElementById("orderVideoFile")) document.getElementById("orderVideoFile").value = "";
     const rem=document.getElementById("remainingAmount");if(rem)rem.value="0.00";
