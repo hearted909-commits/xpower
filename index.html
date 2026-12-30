@@ -2371,7 +2371,7 @@ tr.women-row.xpb-l td,tr.women-row.xpb-t td{background:#fdf2f8!important}
         <label><input type="checkbox" id="permViewTrash" class="ml-1"> 🗑 سلة المحذوفات (عرض)</label>
         <label><input type="checkbox" id="permRestoreOrder" class="ml-1"> ↩ استرجاع الطلبات المحذوفة</label>
         <label><input type="checkbox" id="permPurgeOrder" class="ml-1"> ⛔ حذف نهائي من السلة</label>
-        <label><input type="checkbox" id="permSplitWork" class="ml-1"> 👥 توزيع الطلب على أكثر من موظف</label>
+        <label><input type="checkbox" id="permSplitWork" class="ml-1"> 👥 توزيع الطلبات لأكثر من 10 قطع</label>
       </div>
     </div>
     <div class="flex justify-end gap-2">
@@ -3182,7 +3182,7 @@ function permissionLabel(p){
     return ({
         viewOwn:"مهامي",forward:"تحويل",return:"إرجاع",reception:"الاستقبال",
         createOrder:"إدخال الطلب",edit:"تعديل",deleteOrder:"حذف الطلب",deliver:"التسليم",women:"النسائي",manage:"الإدارة",suspendAccount:"إيقاف الحساب",msgCustomerApproval:"رسالة اعتماد الطلب للعميل",msgEmployeeTransfer:"رسالة تحويل المهمة للموظف",msgCustomerReady:"رسالة جاهزية الطلب للعميل",mannequins:"إدارة المانيكانات",reports:"التقارير",
-        dashCfg:"",dashTotal:"بطاقة إجمالي الطلبات",dashInProgress:"بطاقة قيد التشغيل",dashReady:"بطاقة جاهز للتسليم",dashArchive:"بطاقة الأرشيف",dashAccounts:"بطاقة الحسابات",dashSearch:"البحث السريع",viewTrash:"عرض سلة المحذوفات",restoreOrder:"استرجاع المحذوفات",purgeOrder:"حذف نهائي من السلة",splitWork:"توزيع الطلب على أكثر من موظف"
+        dashCfg:"",dashTotal:"بطاقة إجمالي الطلبات",dashInProgress:"بطاقة قيد التشغيل",dashReady:"بطاقة جاهز للتسليم",dashArchive:"بطاقة الأرشيف",dashAccounts:"بطاقة الحسابات",dashSearch:"البحث السريع",viewTrash:"عرض سلة المحذوفات",restoreOrder:"استرجاع المحذوفات",purgeOrder:"حذف نهائي من السلة",splitWork:"توزيع الطلبات لأكثر من 10 قطع"
     })[p]??p;
 }
 
@@ -11641,7 +11641,7 @@ setInterval(function(){try{inject()}catch(e){}},900);
 var rowsBox=null;
 function sel(){return document.getElementById("assignFirstWorker")}
 function deptName(){var s=sel();return s&&s._xpSplit?s._xpSplit.dSel.value:""}
-function deptEmps(){var d=deptName();return d?(employees||[]).filter(function(e){return deptOf(e)===d}):[]}
+function deptEmps(){var d=deptName();if(/[إا]دار|نسائ|نساء|حريم/.test(d||""))return [];return d?(employees||[]).filter(function(e){return deptOf(e)===d}):[]}
 function total(){return Math.max(1,Math.floor(Number((document.getElementById("pieceCount")||{}).value)||1))}
 function rowsData(){return [].slice.call(document.querySelectorAll("#xpSplitRows .xs-r")).map(function(r){return {empId:r.querySelector("select").value,pieces:Math.floor(Number(r.querySelector("input").value)||0)}})}
 function optsHtml(){return '<option value="">-- الموظف --</option>'+deptEmps().map(function(e){return '<option value="'+esc2(e.id)+'">'+esc2(e.name)+'</option>'}).join("")}
@@ -11684,12 +11684,13 @@ function build(){
 var lastDept="";
 setInterval(function(){
  try{build();
+ var _sp=document.getElementById("xpSplit");if(_sp){var _ok=total()>=10;_sp.style.display=_ok?"":"none";if(!_ok){var _on=document.getElementById("xpSplitOn");if(_on&&_on.checked){_on.checked=false;_on.onchange()}}}
  var dn=deptName();
  if(dn!==lastDept){lastDept=dn;[].forEach.call(document.querySelectorAll("#xpSplitRows .xs-r select"),function(x){var cur=x.value;x.innerHTML=optsHtml();if(deptEmps().some(function(e){return String(e.id)===cur}))x.value=cur})}
  upd()}catch(e){}
 },700);
 function resetSplit(){var on=document.getElementById("xpSplitOn");if(on){on.checked=false;on.onchange()}var r=document.getElementById("xpSplitRows");if(r)r.innerHTML=""}
-function active(){if(!canManage())return false;var on=document.getElementById("xpSplitOn");return !!(on&&on.checked)}
+function active(){if(!canManage()||total()<10)return false;var on=document.getElementById("xpSplitOn");return !!(on&&on.checked)}
 function check(){
  if(!deptName())return "اختر القسم أولاً للتوزيع على أكثر من موظف.";
  var d=rowsData();if(d.length<2)return "أضف موظفين اثنين على الأقل للتوزيع.";
@@ -11906,14 +11907,14 @@ window.xpRunCardHtml=function(o,arch){
 var MIN=10,ST={},stKey="";
 function e2(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function deptOf(e){var d=String(e&&e.dept||"");var x=(departments||[]).find(function(z){return String(z.id)===d||String(z.name)===d});return x?x.name:d}
-function isMgmt(e){return /[إا]دار/.test(String(deptOf(e)||""))}
+function isMgmt(e){return /[إا]دار|نسائ|نساء|حريم/.test(String(deptOf(e)||""))}
 function ord(){return (orders||[]).find(function(x){return String(x.id)===String(taskForwardOrderId)})}
 function allowed(o){
   try{
     if(!o||orderPieces(o)<MIN)return false;
     var a=currentAccountFresh();if(!a)return false;
     if(a.username==="admin"||hasPermission(PERMISSIONS.splitWork))return true;
-    var emp=currentEmployee();return !!emp&&orderIsAssignedToEmployee(o,emp);
+    return false;
   }catch(e){return false}
 }
 function destDept(){
@@ -12014,11 +12015,24 @@ function paint(){
     else{cb.textContent="↗ تأكيد التحويل";cb.disabled=false;cb.style.opacity="";cb.style.cursor="";cb.style.background="";cb.style.color=""}
   }
 }
+var BAD=/[إا]دار|نسائ|نساء|حريم/;
+function filterDepts(){
+  var s=document.getElementById("taskForwardSelect");if(!s)return;
+  var w=s.nextElementSibling;if(!w||!w.classList.contains("xp-route-pair"))return;
+  var dS=w.querySelectorAll("select")[0];if(!dS)return;
+  var on=true,reset=false;
+  [].forEach.call(dS.options,function(o){
+    var bad=on&&o.value&&BAD.test(o.value);
+    o.hidden=bad;o.disabled=bad;o.style.display=bad?"none":"";
+    if(bad&&o.selected)reset=true;
+  });
+  if(reset){dS.value="";dS.dispatchEvent(new Event("change",{bubbles:true}))}
+}
 function tick(){
   try{
     var m=document.getElementById("taskForwardModal");
     if(!m||m.classList.contains("hidden")){stKey="";return}
-    build();var d=document.getElementById("xpFwSplit");if(!d)return;
+    build();filterDepts();var d=document.getElementById("xpFwSplit");if(!d)return;
     var o=ord(),ok=allowed(o);d.style.display=ok?"block":"none";
     if(!ok){var on0=document.getElementById("xpFwOn");if(on0&&on0.checked){on0.checked=false;on0.onchange()}return}
     var key=String(taskForwardOrderId)+"|"+destDept();
