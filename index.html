@@ -1945,6 +1945,7 @@ tr.women-row.xpb-l td,tr.women-row.xpb-t td{background:#fdf2f8!important}
  <div class="flex flex-wrap items-center gap-2 text-xs">
   <select id="mgrPeriod" onchange="renderMgrDash()" class="p-2 border border-slate-300 rounded-lg bg-slate-50 font-bold"><option value="1">اليوم</option><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="90">آخر 90 يوم</option><option value="0">الكل</option></select>
   <select id="mgrDept" onchange="renderMgrDash()" class="p-2 border border-slate-300 rounded-lg bg-slate-50 font-bold"><option value="">كل الأقسام</option></select>
+  <button type="button" onclick="xpEmpReportOpen()" class="px-3 py-2 rounded-lg bg-indigo-600 text-white font-bold">👷 تقرير الموظفين</button>
   <button type="button" onclick="mgrExportCSV()" class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-bold">تصدير Excel/CSV</button>
   <button type="button" onclick="mgrPrint()" class="px-3 py-2 rounded-lg bg-slate-800 text-white font-bold">طباعة / PDF</button>
  </div>
@@ -2370,6 +2371,7 @@ tr.women-row.xpb-l td,tr.women-row.xpb-t td{background:#fdf2f8!important}
         <label><input type="checkbox" id="permViewTrash" class="ml-1"> 🗑 سلة المحذوفات (عرض)</label>
         <label><input type="checkbox" id="permRestoreOrder" class="ml-1"> ↩ استرجاع الطلبات المحذوفة</label>
         <label><input type="checkbox" id="permPurgeOrder" class="ml-1"> ⛔ حذف نهائي من السلة</label>
+        <label><input type="checkbox" id="permSplitWork" class="ml-1"> 👥 توزيع الطلب على أكثر من موظف</label>
       </div>
     </div>
     <div class="flex justify-end gap-2">
@@ -2459,7 +2461,8 @@ const PERMISSIONS = {
     dashSearch:"dashSearch",
     viewTrash:"viewTrash",
     restoreOrder:"restoreOrder",
-    purgeOrder:"purgeOrder"
+    purgeOrder:"purgeOrder",
+    splitWork:"splitWork"
 };
 const DASH_PERMS=["dashTotal","dashInProgress","dashReady","dashArchive","dashAccounts","dashSearch"];
 function hasDash(p){
@@ -3179,13 +3182,13 @@ function permissionLabel(p){
     return ({
         viewOwn:"مهامي",forward:"تحويل",return:"إرجاع",reception:"الاستقبال",
         createOrder:"إدخال الطلب",edit:"تعديل",deleteOrder:"حذف الطلب",deliver:"التسليم",women:"النسائي",manage:"الإدارة",suspendAccount:"إيقاف الحساب",msgCustomerApproval:"رسالة اعتماد الطلب للعميل",msgEmployeeTransfer:"رسالة تحويل المهمة للموظف",msgCustomerReady:"رسالة جاهزية الطلب للعميل",mannequins:"إدارة المانيكانات",reports:"التقارير",
-        dashCfg:"",dashTotal:"بطاقة إجمالي الطلبات",dashInProgress:"بطاقة قيد التشغيل",dashReady:"بطاقة جاهز للتسليم",dashArchive:"بطاقة الأرشيف",dashAccounts:"بطاقة الحسابات",dashSearch:"البحث السريع",viewTrash:"عرض سلة المحذوفات",restoreOrder:"استرجاع المحذوفات",purgeOrder:"حذف نهائي من السلة"
+        dashCfg:"",dashTotal:"بطاقة إجمالي الطلبات",dashInProgress:"بطاقة قيد التشغيل",dashReady:"بطاقة جاهز للتسليم",dashArchive:"بطاقة الأرشيف",dashAccounts:"بطاقة الحسابات",dashSearch:"البحث السريع",viewTrash:"عرض سلة المحذوفات",restoreOrder:"استرجاع المحذوفات",purgeOrder:"حذف نهائي من السلة",splitWork:"توزيع الطلب على أكثر من موظف"
     })[p]??p;
 }
 
 function setPermissionCheckboxes(perms){
     const set=new Set(normalizePermissions(perms));
-    const map={viewOwn:"permViewOwn",forward:"permForward",return:"permReturn",reception:"permReception",createOrder:"permCreateOrder",edit:"permEdit",deleteOrder:"permDeleteOrder",deliver:"permDeliver",women:"permWomen",manage:"permManage",suspendAccount:"permSuspendAccount",msgCustomerApproval:"permMsgCustomerApproval",msgEmployeeTransfer:"permMsgEmployeeTransfer",msgCustomerReady:"permMsgCustomerReady",mannequins:"permMannequins",reports:"permReports",dashTotal:"permDashTotal",dashInProgress:"permDashInProgress",dashReady:"permDashReady",dashArchive:"permDashArchive",dashAccounts:"permDashAccounts",dashSearch:"permDashSearch",viewTrash:"permViewTrash",restoreOrder:"permRestoreOrder",purgeOrder:"permPurgeOrder"};
+    const map={viewOwn:"permViewOwn",forward:"permForward",return:"permReturn",reception:"permReception",createOrder:"permCreateOrder",edit:"permEdit",deleteOrder:"permDeleteOrder",deliver:"permDeliver",women:"permWomen",manage:"permManage",suspendAccount:"permSuspendAccount",msgCustomerApproval:"permMsgCustomerApproval",msgEmployeeTransfer:"permMsgEmployeeTransfer",msgCustomerReady:"permMsgCustomerReady",mannequins:"permMannequins",reports:"permReports",dashTotal:"permDashTotal",dashInProgress:"permDashInProgress",dashReady:"permDashReady",dashArchive:"permDashArchive",dashAccounts:"permDashAccounts",dashSearch:"permDashSearch",viewTrash:"permViewTrash",restoreOrder:"permRestoreOrder",purgeOrder:"permPurgeOrder",splitWork:"permSplitWork"};
     const legacy=!set.has("dashCfg");
     Object.entries(map).forEach(([p,id])=>{const el=document.getElementById(id);if(el)el.checked=(legacy&&DASH_PERMS.includes(p))?true:set.has(p);});
 }
@@ -3193,7 +3196,7 @@ function setAllPermissions(value){
     document.querySelectorAll(".permission-box input[type=checkbox]").forEach(x=>x.checked=!!value);
 }
 function getPermissionCheckboxes(){
-    const map={viewOwn:"permViewOwn",forward:"permForward",return:"permReturn",reception:"permReception",createOrder:"permCreateOrder",edit:"permEdit",deleteOrder:"permDeleteOrder",deliver:"permDeliver",women:"permWomen",manage:"permManage",suspendAccount:"permSuspendAccount",msgCustomerApproval:"permMsgCustomerApproval",msgEmployeeTransfer:"permMsgEmployeeTransfer",msgCustomerReady:"permMsgCustomerReady",mannequins:"permMannequins",reports:"permReports",dashTotal:"permDashTotal",dashInProgress:"permDashInProgress",dashReady:"permDashReady",dashArchive:"permDashArchive",dashAccounts:"permDashAccounts",dashSearch:"permDashSearch",viewTrash:"permViewTrash",restoreOrder:"permRestoreOrder",purgeOrder:"permPurgeOrder"};
+    const map={viewOwn:"permViewOwn",forward:"permForward",return:"permReturn",reception:"permReception",createOrder:"permCreateOrder",edit:"permEdit",deleteOrder:"permDeleteOrder",deliver:"permDeliver",women:"permWomen",manage:"permManage",suspendAccount:"permSuspendAccount",msgCustomerApproval:"permMsgCustomerApproval",msgEmployeeTransfer:"permMsgEmployeeTransfer",msgCustomerReady:"permMsgCustomerReady",mannequins:"permMannequins",reports:"permReports",dashTotal:"permDashTotal",dashInProgress:"permDashInProgress",dashReady:"permDashReady",dashArchive:"permDashArchive",dashAccounts:"permDashAccounts",dashSearch:"permDashSearch",viewTrash:"permViewTrash",restoreOrder:"permRestoreOrder",purgeOrder:"permPurgeOrder",splitWork:"permSplitWork"};
     return Object.entries(map).filter(([,id])=>document.getElementById(id)?.checked).map(([p])=>p).concat(["dashCfg"]);
 }
 
@@ -3710,8 +3713,50 @@ function openAttachmentsDB(){
     });
 }
 
+
+/* ضغط الفيديو الكبير قبل الرفع (حد الرفع 25MB) */
+async function xpMaybeCompressVideo(file,minBytes){
+  var lim=(minBytes==null)?12*1024*1024:minBytes, box=null, url=null, ac=null;
+  try{
+    if(!file||!/^video\//.test(String(file.type||''))||file.size<lim)return file;
+    if(!window.MediaRecorder||!HTMLVideoElement.prototype.captureStream)return file;
+    var v=document.createElement('video'); url=URL.createObjectURL(file);
+    v.src=url; v.playsInline=true; v.preload='auto';
+    await new Promise(function(res,rej){v.onloadedmetadata=res;v.onerror=function(){rej(new Error('meta'))};setTimeout(function(){rej(new Error('meta timeout'))},15000)});
+    if(!isFinite(v.duration)){await new Promise(function(res){v.ontimeupdate=function(){v.ontimeupdate=null;res()};v.currentTime=1e101;setTimeout(res,4000)});v.currentTime=0;await new Promise(function(r){setTimeout(r,100)})}
+    var dur=v.duration; if(!isFinite(dur)||dur<=0||dur>360)return file;
+    box=document.createElement('div');
+    box.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;direction:rtl;font-family:inherit';
+    box.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px 26px;max-width:340px;text-align:center"><div style="font-weight:800;font-size:15px;margin-bottom:6px">جاري تجهيز الفيديو للرفع...</div><div style="font-size:12px;color:#64748b;margin-bottom:10px">يُضغط الفيديو ليصل للموظفين. لا تغلق الصفحة.</div><div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden"><div id="xpVcBar" style="height:8px;width:0;background:#2563eb"></div></div></div>';
+    document.body.appendChild(box);
+    var vt=v.captureStream().getVideoTracks()[0];
+    var tracks=[vt];
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; ac=new AC();
+      var src=ac.createMediaElementSource(v), dest=ac.createMediaStreamDestination();
+      src.connect(dest); tracks.push(dest.stream.getAudioTracks()[0]);
+      if(ac.state==='suspended')await ac.resume();
+    }catch(e){console.warn('video audio capture skipped',e)}
+    var stream=new MediaStream(tracks.filter(Boolean));
+    var mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(function(t){return MediaRecorder.isTypeSupported(t)});
+    var rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:1200000,audioBitsPerSecond:64000});
+    var chunks=[]; rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+    var done=new Promise(function(res){rec.onstop=res});
+    rec.start(1000);
+    await v.play();
+    var bar=document.getElementById('xpVcBar');
+    var tick=setInterval(function(){if(bar)bar.style.width=Math.min(99,Math.round(v.currentTime/dur*100))+'%'},300);
+    await new Promise(function(res){v.onended=res;setTimeout(res,(dur+15)*1000)});
+    clearInterval(tick); if(rec.state!=='inactive')rec.stop(); await done;
+    var blob=new Blob(chunks,{type:'video/webm'});
+    if(!blob.size||blob.size>=file.size)return file;
+    return new File([blob],String(file.name||'video').replace(/\.[^.]+$/,'')+'.webm',{type:'video/webm'});
+  }catch(e){console.warn('video compress failed',e);return file}
+  finally{try{if(box)box.remove()}catch(e){} try{if(url)URL.revokeObjectURL(url)}catch(e){} try{if(ac)ac.close()}catch(e){}}
+}
 async function saveOrderAttachment(orderId,file,kind){
     if(typeof xpMaybeCompressImage==="function") file=await xpMaybeCompressImage(file);
+    if(String(kind||"")==="video"||/^video\//.test(String(file&&file.type||""))) file=await xpMaybeCompressVideo(file);
     const db=await openAttachmentsDB();
     const id=`ATT-${orderId}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
     const meta={id,orderId:String(orderId),name:file.name,type:file.type||"",size:file.size||0,kind,createdAt:new Date().toISOString()};
@@ -3722,7 +3767,7 @@ async function saveOrderAttachment(orderId,file,kind){
         tx.onerror=()=>reject(tx.error||new Error("تعذر حفظ المرفق"));
     });
     db.close();
-    try{ const up=(typeof cloudUploadAttachment==="function")?await cloudUploadAttachment(meta,file):null; if(up){ meta.url=up.url; meta.path=up.path; } }catch(err){ console.warn("cloud upload failed (kept locally)",err); }
+    try{ const up=(typeof cloudUploadAttachment==="function")?await cloudUploadAttachment(meta,file):null; if(up){ meta.url=up.url; meta.path=up.path; } }catch(err){ console.warn("cloud upload failed (kept locally)",err); meta.uploadErr=(file.size>25*1024*1024)?"size":"net"; if(meta.uploadErr==="size"){ try{alert("حجم الملف ("+Math.round(file.size/1048576)+" MB) أكبر من الحد المسموح للرفع للسحابة (25 MB)، لذلك لن يظهر للموظفين على الأجهزة الأخرى. قصّر مدة الفيديو أو قلّل جودته ثم أعد إضافته.")}catch(e){} } }
     return meta;
 }
 
@@ -4209,7 +4254,7 @@ async function showOrderAttachments(orderId){
     const groups={images:[],videos:[],audio:[],files:[]};
     for(const meta of metas){
         try{
-            const url=await xpAttachmentUrl(meta);
+            const url=await Promise.race([xpAttachmentUrl(meta),new Promise(r=>setTimeout(()=>r(null),40000))]);
             if(!url){ groups.files.push(xpMissingAttachmentHtml(meta)); continue; }
             const type=String(meta.type||"").toLowerCase();
             const isImage=meta.kind==="image" || type.startsWith("image/");
@@ -8459,7 +8504,7 @@ async function xpAttachmentUrl(meta){
   return null;
 }
 function xpMissingAttachmentHtml(meta){
-  return '<div class="border border-amber-300 rounded-xl p-3 bg-amber-50 text-amber-900 text-xs leading-6"><div class="font-extrabold mb-1">⚠️ '+esc(meta&&meta.name||'مرفق')+'</div>هذا المرفق محفوظ على الجهاز الذي أُضيف منه ولم يُرفع للسحابة بعد. افتح النظام على ذلك الجهاز وسجّل الدخول، وسيتم رفعه تلقائياً خلال دقيقة.</div>';
+  return '<div class="border border-amber-300 rounded-xl p-3 bg-amber-50 text-amber-900 text-xs leading-6"><div class="font-extrabold mb-1">⚠️ '+esc(meta&&meta.name||'مرفق')+'</div>'+(meta&&meta.uploadErr==='size'?'حجم هذا المرفق أكبر من الحد المسموح للرفع للسحابة (25 MB) فلا يظهر إلا على الجهاز الذي أُضيف منه. احذفه وأعد إضافة نسخة أقصر أو أقل جودة.':'هذا المرفق محفوظ على الجهاز الذي أُضيف منه ولم يُرفع للسحابة بعد. افتح النظام على ذلك الجهاز وسجّل الدخول، وسيتم رفعه تلقائياً خلال دقيقة.')+'</div>';
 }
 async function xpMaybeCompressImage(file){
   try{
@@ -11486,7 +11531,7 @@ window.orderPiecesFor=function(o,emp){if(valid(o)){var s=shareOf(o,emp);return s
 var _oia=window.orderIsAssignedToEmployee;
 window.orderIsAssignedToEmployee=function(order,emp){if(valid(order))return !!shareOf(order,emp);return _oia(order,emp)};
 function loadOf(emp){return (orders||[]).filter(function(o){return !/جاهز|تم التسليم/.test(String(o.status||""))&&orderIsAssignedToEmployee(o,emp)}).reduce(function(s,o){return s+orderPiecesFor(o,emp)},0)}
-function canManage(){try{var a=currentAccountFresh();return !!a&&(a.username==="admin"||hasPermission(PERMISSIONS.reception)||hasPermission(PERMISSIONS.manage))}catch(e){return false}}
+function canManage(){try{var a=currentAccountFresh();return !!a&&(a.username==="admin"||hasPermission(PERMISSIONS.splitWork))}catch(e){return false}}
 function toast(msg,undo){
  var t=document.getElementById("xpShToast");if(t)t.remove();
  t=document.createElement("div");t.id="xpShToast";t.innerHTML="<span>"+esc2(msg)+"</span>"+(undo?"<button type='button'>↩ تراجع</button>":"");
@@ -11609,6 +11654,7 @@ function leastLoaded(){
  rs.forEach(function(r,i){r.querySelector("input").value=A[i]||""});upd();
 }
 function build(){
+ if(!canManage()){var _o=document.getElementById("xpSplit");if(_o)_o.remove();return}
  var s=sel();if(!s||!s._xpSplit||document.getElementById("xpSplit"))return;
  var host=s._xpSplit.wrap;if(!host)return;
  var d=document.createElement("div");d.id="xpSplit";
@@ -11627,7 +11673,7 @@ setInterval(function(){
  upd()}catch(e){}
 },700);
 function resetSplit(){var on=document.getElementById("xpSplitOn");if(on){on.checked=false;on.onchange()}var r=document.getElementById("xpSplitRows");if(r)r.innerHTML=""}
-function active(){var on=document.getElementById("xpSplitOn");return !!(on&&on.checked)}
+function active(){if(!canManage())return false;var on=document.getElementById("xpSplitOn");return !!(on&&on.checked)}
 function check(){
  if(!deptName())return "اختر القسم أولاً للتوزيع على أكثر من موظف.";
  var d=rowsData();if(d.length<2)return "أضف موظفين اثنين على الأقل للتوزيع.";
@@ -11665,6 +11711,136 @@ function hook(){
  w.__xpInv=1;w.__xpSh=1;window.createOrder=w;
 }
 setInterval(function(){try{hook()}catch(e){}},900);
+})();
+</script>
+
+<script id="xpEmpReport">
+(function(){
+"use strict";
+function can(){try{return !!loggedInAccount&&(loggedInAccount.username==="admin"||hasPermission(PERMISSIONS.manage)||hasPermission(PERMISSIONS.reports)||hasPermission(PERMISSIONS.reception))}catch(e){return false}}
+function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fd(t){if(!t)return"-";var d=new Date(t);if(isNaN(d))return"-";return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function dur(ms){if(ms==null||ms<0)return"-";var m=Math.round(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60,p=[];if(d)p.push(d+" يوم");if(h)p.push(h+" س");if(mm||!p.length)p.push(mm+" د");return p.join(" ")}
+function norm(s){return String(s||"").replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim().toLowerCase()}
+function deptName(e){var d=String(e&&e.dept||"");var x=(departments||[]).find(function(z){return String(z.id)===d||String(z.name)===d});return x?x.name:d}
+function empOf(h){
+  var emps=employees||[];
+  if(h.assignedToEmployeeId!=null&&h.assignedToEmployeeId!==""){var e=emps.find(function(x){return String(x.id)===String(h.assignedToEmployeeId)});if(e)return e}
+  var t=norm(h.assignedTo);if(!t)return null;
+  return emps.find(function(x){return t.indexOf(norm(x.name))>-1})||null
+}
+function pcs(o){try{return orderPieces(o)}catch(e){return Number(o.pieces)||1}}
+function collect(from,to,empId,dept){
+  var rows=[],now=Date.now(),f=from.getTime(),t=to.getTime()+86400000-1;
+  (orders||[]).forEach(function(o){
+    var H=(Array.isArray(o.history)?o.history:[]).slice().sort(function(a,b){return new Date(a.timestamp)-new Date(b.timestamp)});
+    var isDone=/تم التسليم/.test(String(o.status||""));
+    H.forEach(function(h,i){
+      var stg=String(h.stage||"");if(/جاهز|تم التسليم/.test(stg))return;
+      var st=new Date(h.timestamp).getTime();if(isNaN(st))return;
+      var nx=H[i+1],en=nx?new Date(nx.timestamp).getTime():null;
+      if(en==null&&(isDone||/جاهز/.test(String(o.status||""))))return;
+      var endEff=en==null?now:en;
+      if(endEff<f||st>t)return;
+      var base={o:o,stage:stg,start:st,end:en,worked:(h.startedAt?((h.finishedAt?new Date(h.finishedAt).getTime():endEff)-new Date(h.startedAt).getTime()):null)};
+      var shares=null;
+      (o.shareLog||[]).forEach(function(l){var at=new Date(l.at).getTime();if(String(l.stage)===stg&&at>=st&&(en==null||at<=en+1000))shares=l.shares});
+      if(!shares&&Array.isArray(o.shares)&&o.shares.length&&String(o.sharesStatus)===stg&&en==null)shares=o.shares;
+      if(shares&&shares.length){
+        shares.forEach(function(s){var e=(employees||[]).find(function(x){return String(x.id)===String(s.empId)});if(!e)return;
+          var se=s.done&&s.doneAt?new Date(s.doneAt).getTime():en;
+          rows.push(Object.assign({},base,{emp:e,pieces:Number(s.pieces)||0,end:se,worked:null,split:true}))})
+      }else{
+        var e=empOf(h);if(!e)return;
+        rows.push(Object.assign({},base,{emp:e,pieces:pcs(o),split:false}))
+      }
+    })
+  });
+  return rows.filter(function(r){
+    if(empId&&String(r.emp.id)!==String(empId))return false;
+    if(dept&&deptName(r.emp)!==dept)return false;
+    var endEff=r.end==null?Date.now():r.end;return !(endEff<f||r.start>t)
+  }).sort(function(a,b){return String(a.emp.name).localeCompare(String(b.emp.name),"ar")||a.start-b.start})
+}
+function summary(rows){
+  var m={};rows.forEach(function(r){var k=r.emp.id;var s=m[k]||(m[k]={emp:r.emp,orders:{},pieces:0,done:0,open:0,ms:0});
+    s.orders[r.o.id]=1;s.pieces+=r.pieces;if(r.end!=null)s.done++;else s.open++;
+    var w=r.worked!=null?r.worked:(r.end!=null?r.end-r.start:null);if(w!=null&&w>0)s.ms+=w});
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return String(a.emp.name).localeCompare(String(b.emp.name),"ar")})
+}
+function css(){if(document.getElementById("xpErCss"))return;var s=document.createElement("style");s.id="xpErCss";
+s.textContent="#xpErOv{position:fixed;inset:0;z-index:100050;background:rgba(15,23,42,.6);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;direction:rtl}#xpErOv.on{display:flex}#xpErBox{background:#fff;border-radius:16px;width:min(1100px,100%);padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.3)}#xpErBox h3{font-size:17px;font-weight:800;margin:0 0 10px}.xpEr-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px}.xpEr-bar label{display:flex;flex-direction:column;font-size:11px;font-weight:800;color:#475569;gap:3px}.xpEr-bar input,.xpEr-bar select{border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px;font-size:13px;background:#fff;min-width:130px}.xpEr-bar button{border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13px;color:#fff;cursor:pointer}.xpEr-tb{width:100%;border-collapse:collapse;font-size:12px}.xpEr-tb th{background:#e2e8f0;padding:6px;border:1px solid #cbd5e1;white-space:nowrap}.xpEr-tb td{padding:5px 6px;border:1px solid #e2e8f0;text-align:center}.xpEr-tb tr.xpEr-h td{background:#eff6ff;font-weight:800;text-align:right}.xpEr-sum td{font-weight:700}.xpEr-wrap{overflow:auto;max-height:62vh}.xpEr-badge{border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800}.xpEr-ok{background:#dcfce7;color:#166534}.xpEr-op{background:#fef3c7;color:#92400e}";
+document.head.appendChild(s)}
+var last=null;
+function build(){
+  css();if(document.getElementById("xpErOv"))return;
+  var d=document.createElement("div");d.id="xpErOv";
+  d.innerHTML='<div id="xpErBox"><h3>👷 تقرير شغل الموظفين</h3><div class="xpEr-bar"><label>من تاريخ<input type="date" id="xpErFrom"></label><label>إلى تاريخ<input type="date" id="xpErTo"></label><label>الموظف<select id="xpErEmp"></select></label><label>القسم<select id="xpErDept"></select></label><button type="button" style="background:#2563eb" id="xpErGo">عرض التقرير</button><button type="button" style="background:#15803d" id="xpErXl">Excel</button><button type="button" style="background:#b91c1c" id="xpErPdf">PDF / طباعة</button><button type="button" style="background:#64748b" id="xpErX">إغلاق</button></div><div id="xpErOut" class="xpEr-wrap"></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener("click",function(e){if(e.target===d)d.classList.remove("on")});
+  d.querySelector("#xpErX").onclick=function(){d.classList.remove("on")};
+  d.querySelector("#xpErGo").onclick=run;d.querySelector("#xpErXl").onclick=excel;d.querySelector("#xpErPdf").onclick=pdf;
+  d.querySelector("#xpErDept").onchange=fillEmps;
+}
+function fillEmps(){
+  var dp=document.getElementById("xpErDept").value,sel=document.getElementById("xpErEmp"),cur=sel.value;
+  sel.innerHTML='<option value="">كل الموظفين</option>'+(employees||[]).filter(function(e){return !dp||deptName(e)===dp}).map(function(e){return '<option value="'+E(e.id)+'">'+E(e.name)+' — '+E(deptName(e))+'</option>'}).join("");
+  if([].some.call(sel.options,function(o){return o.value===cur}))sel.value=cur
+}
+window.xpEmpReportOpen=function(){
+  if(!can()){alert("ليس لديك صلاحية عرض التقارير.");return}
+  build();var n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()-6);
+  var f=document.getElementById("xpErFrom"),t=document.getElementById("xpErTo");if(!f.value)f.value=ymd(a);if(!t.value)t.value=ymd(n);
+  var ds=document.getElementById("xpErDept");ds.innerHTML='<option value="">كل الأقسام</option>'+(departments||[]).map(function(d){return '<option value="'+E(d.name)+'">'+E(d.name)+'</option>'}).join("");
+  fillEmps();document.getElementById("xpErOv").classList.add("on");run()
+};
+function read(){
+  var f=document.getElementById("xpErFrom").value,t=document.getElementById("xpErTo").value;
+  if(!f||!t){alert("حدد تاريخ البداية والنهاية.");return null}
+  var a=new Date(f+"T00:00:00"),b=new Date(t+"T00:00:00");
+  if(a>b){alert("تاريخ البداية بعد تاريخ النهاية.");return null}
+  return{from:a,to:b,fs:f,ts:t,emp:document.getElementById("xpErEmp").value,dept:document.getElementById("xpErDept").value}
+}
+function run(){
+  var p=read();if(!p)return;
+  var rows=collect(p.from,p.to,p.emp,p.dept),sm=summary(rows);last={p:p,rows:rows,sm:sm};
+  var out=document.getElementById("xpErOut");
+  if(!rows.length){out.innerHTML='<div style="text-align:center;color:#64748b;padding:30px">لا يوجد شغل مسجّل للموظفين في هذه الفترة.</div>';return}
+  var h='<table class="xpEr-tb xpEr-sum"><thead><tr><th>الموظف</th><th>القسم</th><th>عدد الطلبات</th><th>القطع</th><th>منجز</th><th>قيد العمل</th><th>مدة العمل المسجّلة</th></tr></thead><tbody>'+
+   sm.map(function(s){return '<tr><td>'+E(s.emp.name)+'</td><td>'+E(deptName(s.emp))+'</td><td>'+Object.keys(s.orders).length+'</td><td>'+s.pieces+'</td><td>'+s.done+'</td><td>'+s.open+'</td><td>'+dur(s.ms||null)+'</td></tr>'}).join("")+'</tbody></table><div style="height:12px"></div>';
+  h+='<table class="xpEr-tb"><thead><tr><th>الفاتورة</th><th>العميل</th><th>المرحلة</th><th>القطع</th><th>استلمه</th><th>أنجزه / حوّله</th><th>المدة</th><th>الحالة</th></tr></thead><tbody>';
+  var cur=null;
+  rows.forEach(function(r){
+    if(cur!==r.emp.id){cur=r.emp.id;h+='<tr class="xpEr-h"><td colspan="8">👷 '+E(r.emp.name)+' — '+E(deptName(r.emp))+'</td></tr>'}
+    var w=r.worked!=null?r.worked:(r.end!=null?r.end-r.start:null);
+    h+='<tr><td>'+E(r.o.inv||r.o.id)+'</td><td>'+E(r.o.customer||"-")+'</td><td>'+E(r.stage)+(r.split?' (توزيع)':'')+'</td><td>'+r.pieces+'</td><td>'+fd(r.start)+'</td><td>'+(r.end!=null?fd(r.end):"-")+'</td><td>'+dur(w)+'</td><td><span class="xpEr-badge '+(r.end!=null?'xpEr-ok">منجز':'xpEr-op">قيد العمل')+'</span></td></tr>'
+  });
+  out.innerHTML=h+'</tbody></table>'
+}
+function flat(){
+  var L=[["الموظف","القسم","الفاتورة","العميل","المرحلة","القطع","استلمه","أنجزه / حوّله","المدة","الحالة"]];
+  last.rows.forEach(function(r){var w=r.worked!=null?r.worked:(r.end!=null?r.end-r.start:null);
+    L.push([r.emp.name,deptName(r.emp),r.o.inv||r.o.id,r.o.customer||"",r.stage+(r.split?" (توزيع)":""),r.pieces,fd(r.start),r.end!=null?fd(r.end):"",dur(w),r.end!=null?"منجز":"قيد العمل"])});
+  return L
+}
+function excel(){
+  if(!last||!last.rows.length){run();if(!last||!last.rows.length){return}}
+  var S=[["الموظف","القسم","عدد الطلبات","القطع","منجز","قيد العمل","مدة العمل المسجلة"]].concat(last.sm.map(function(s){return[s.emp.name,deptName(s.emp),Object.keys(s.orders).length,s.pieces,s.done,s.open,dur(s.ms||null)]}));
+  var all=S.concat([[]],flat());
+  var csv="\uFEFF"+all.map(function(r){return r.map(function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="employees-work-"+last.p.fs+"_"+last.p.ts+".csv";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)
+}
+function pdf(){
+  if(!last||!last.rows.length){run();if(!last||!last.rows.length)return}
+  var F=flat();
+  var h='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير شغل الموظفين</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#0f172a;margin:0}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 10px;font-size:12px;color:#475569}table{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:12px}th{background:#e2e8f0;padding:5px;border:1px solid #94a3b8}td{padding:4px;border:1px solid #cbd5e1;text-align:center}tr{page-break-inside:avoid}thead{display:table-header-group}</style></head><body><h1>تقرير شغل الموظفين</h1><p>من '+E(last.p.fs)+' إلى '+E(last.p.ts)+(last.p.dept?' — قسم '+E(last.p.dept):'')+'</p>'+
+  '<table><thead><tr><th>الموظف</th><th>القسم</th><th>عدد الطلبات</th><th>القطع</th><th>منجز</th><th>قيد العمل</th><th>مدة العمل المسجلة</th></tr></thead><tbody>'+last.sm.map(function(s){return'<tr><td>'+E(s.emp.name)+'</td><td>'+E(deptName(s.emp))+'</td><td>'+Object.keys(s.orders).length+'</td><td>'+s.pieces+'</td><td>'+s.done+'</td><td>'+s.open+'</td><td>'+dur(s.ms||null)+'</td></tr>'}).join("")+'</tbody></table>'+
+  '<table><thead><tr>'+F[0].map(function(x){return'<th>'+E(x)+'</th>'}).join("")+'</tr></thead><tbody>'+F.slice(1).map(function(r){return'<tr>'+r.map(function(v){return'<td>'+E(v)+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></body></html>';
+  var w=window.open("","_blank");if(!w){alert("المتصفح منع النافذة. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");return}
+  w.document.open();w.document.write(h);w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},500)
+}
+window.xpEmpReportCollect=collect;window.xpEmpReportSummary=summary;
 })();
 </script>
 </body>
