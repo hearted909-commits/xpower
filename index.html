@@ -5640,6 +5640,13 @@ function coloredAssigneeHtml(value, extraDepartment="", storedColor=null){
     return `<span class="${cls}">${esc(text)}</span>`;
 }
 
+
+function xpEmpTaskFilter(q){
+  const norm=v=>String(v||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase().trim();
+  const k=norm(q);let n=0;
+  document.querySelectorAll("#empTaskTable tbody tr").forEach(tr=>{const ok=!k||norm(tr.dataset.search).includes(k);tr.style.display=ok?"":"none";if(ok)n++});
+  const e=document.getElementById("empTaskCount");if(e)e.textContent=n;
+}
 function employeeTasks(){
     const emp=currentEmployee();
     if(!emp)return [];
@@ -6360,26 +6367,10 @@ function render(){
     const taskBox=document.getElementById("employeeTaskList");
     if(taskBox){
         document.getElementById("taskCountBadge").textContent=`${tasks.length} مهام موجهة لي`;
-        taskBox.innerHTML=tasks.map(o=>{
-            return `<div class="v72-task-card ${isWomenOriginOrder(o)?'v72-women-origin':''}">
-                <div class="v72-task-info">
-                    <div class="v72-task-label">رقم الفاتورة</div>
-                    <div class="v72-task-invoice">${esc(o.inv||"-")}</div>
-                    ${refLine(o)}
-                    <div class="v72-task-name">${esc(o.customer||"-")}</div>
-                    ${orderDatesHtml(o,true)}
-                    ${typeof orderNotesHtml==="function"?orderNotesHtml(o):""}
-                    ${typeof measurementFormsAttachmentHtml==="function"?measurementFormsAttachmentHtml(o):""}
-                </div>
-                <div class="v74-task-actions">
-                  <button type="button" onclick="openTaskDetails('${esc(o.id)}')" class="v72-task-detail">تفاصيل الطلب</button>
-                  ${attachmentButton(o)}
-                  <button type="button" onclick="openAddNoteModal('${esc(o.id)}')" class="v72-task-detail">📝 ملاحظة${(Array.isArray(o.notes)&&o.notes.length)?` (${o.notes.length})`:''}</button>
-                  ${canEditOrder(o)?`<button type="button" onclick="openEditOrderModal('${esc(o.id)}')" class="v72-task-detail">✎ تعديل</button>`:''}
-                  
-                </div>
-            </div>`;
-        }).join("") || `<div class="col-span-2 text-center py-10 text-slate-400">لا توجد مهام موجهة لك حالياً 🎉</div>`;
+        const _emp=currentEmployee();
+        taskBox.innerHTML=tasks.length?`<div style="grid-column:1/-1">
+          <div class="mb-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm"><div class="relative"><input id="empTaskSearch" type="search" autocomplete="off" placeholder="🔍 ابحث برقم الفاتورة أو اسم العميل أو رقم المرجع..." oninput="xpEmpTaskFilter(this.value)" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-amber-300"></div><div class="flex justify-between items-center text-xs text-slate-500 mt-2"><span>المهام المعروضة (الأقرب تسليماً أولاً)</span><b class="text-slate-700" id="empTaskCount">${tasks.length}</b></div></div>
+          <div class="xp-tbl-host"><div class="xp-tbl-wrap"><table class="xp-tbl" id="empTaskTable"><thead><tr><th>#</th><th>الفاتورة</th><th>العميل</th><th>رقم المرجع</th><th>القطع</th><th>تاريخ التسليم</th><th>ملاحظات</th><th>مرفقات</th></tr></thead><tbody>${tasks.map((o,i)=>{const nn=Array.isArray(o.notes)?o.notes.length:0,na=Array.isArray(o.attachments)?o.attachments.length:0,pc=(typeof orderPiecesFor==="function"&&_emp)?orderPiecesFor(o,_emp):orderPieces(o);return `<tr class="${isWomenOriginOrder(o)?'women-row':''}" data-search="${esc([o.customer||'',o.inv||'',o.id||'',o.referenceNumber||''].join(' '))}" onclick="xpOpenRunCard('${esc(o.id)}')" tabindex="0" onkeydown="if(event.key==='Enter')xpOpenRunCard('${esc(o.id)}')"><td>${i+1}</td><td><b>${esc(o.inv||"-")}</b></td><td>${esc(o.customer||"-")}</td><td>${esc(refNo(o))}</td><td>${pc}</td><td>${(window.xpDueSpan?xpDueSpan(o):esc(o.delivery||"-"))}</td><td>${nn?'📝 '+nn:(o.hasNote?'📝':'')}</td><td>${na?'📎 '+na:''}</td></tr>`}).join("")}</tbody></table></div></div></div>`:`<div class="col-span-2 text-center py-10 text-slate-400">لا توجد مهام موجهة لك حالياً 🎉</div>`;
     }
 
     const delivered=orders.filter(o=>o.status==="تم التسليم النهائي").length;
@@ -11882,6 +11873,24 @@ function sweep(){S.forEach(function(el){
 setInterval(sweep,250);
 new MutationObserver(function(){sweep()}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]});
 document.addEventListener("visibilitychange",function(){if(document.hidden)S.forEach(function(el){try{if(el.tagName==="VIDEO")el.pause()}catch(e){}})});
+})();
+</script>
+
+<script id="xpEmpRunCardDetails">
+(function(){
+var o0=window.xpRunCardHtml;if(typeof o0!=="function")return;
+window.xpRunCardHtml=function(o,arch){
+  var h=o0.apply(this,arguments);
+  try{
+    var emp=currentEmployee();
+    if(!arch&&emp&&!/جاهز|تم التسليم/.test(String(o.status||""))&&orderIsAssignedToEmployee(o,emp)){
+      var m='class="mt-auto pt-2 border-t border-slate-100 flex flex-wrap gap-2">';
+      var b='<button type="button" onclick="xpCloseRunCard();openTaskDetails(\''+esc(o.id)+'\')" class="flex-1 min-w-[100px] text-white text-xs font-bold px-3 py-2.5 bg-blue-600 hover:bg-blue-700 rounded-xl">🧾 تفاصيل الطلب</button>';
+      var p=h.indexOf(m);if(p>-1)h=h.slice(0,p+m.length)+b+h.slice(p+m.length);
+    }
+  }catch(e){}
+  return h;
+};
 })();
 </script>
 </body>
