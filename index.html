@@ -4261,6 +4261,7 @@ async function showOrderAttachments(orderId){
             const isVideo=meta.kind==="video" || type.startsWith("video/");
             const isAudio=meta.kind==="audio" || type.startsWith("audio/");
             const safeId=esc(meta.id);
+            const cloudBadge=(meta.url||meta.path)?'<b style="color:#15803d">☁️ مرفوع للسحابة</b>':'<b style="color:#b45309">⚠️ على هذا الجهاز فقط</b>';
             const head=`<div class="border rounded-xl p-3 bg-slate-50 attachment-card" data-attachment-card-group="__GROUP__">
                 <div class="flex items-center justify-between gap-2 mb-3 attachment-actions-row">
                 ${canReplace?`<button type="button" aria-label="تعديل المرفق" title="استبدال المرفق" onclick="event.preventDefault();event.stopPropagation();replaceOrderAttachment('${esc(o.id)}','${safeId}')" class="px-3 h-8 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-black text-xs flex items-center justify-center shadow-sm border-2 border-white">✎ تعديل</button>`:""}
@@ -4270,7 +4271,7 @@ async function showOrderAttachments(orderId){
                     <label class="flex items-center gap-2 min-w-0 cursor-pointer">
                         ${canRemove?`<input type="checkbox" data-attachment-select value="${safeId}" onchange="updateAttachmentDeleteButton()" class="w-4 h-4">`:""}
                         <span class="min-w-0">
-                            ${isAudio ? `<span class="block text-sm font-bold text-emerald-800">🎙️ تسجيل صوتي</span><span class="block text-[10px] text-slate-500 mt-1">${formatFileSize(meta.size)}</span>` : `<span class="block font-bold text-sm truncate">${isImage?"🖼️ ":isVideo?"🎬 ":"📎 "}${esc(meta.name||"مرفق")}</span><span class="block text-[10px] text-slate-500 mt-1">${formatFileSize(meta.size)}</span>`}
+                            ${isAudio ? `<span class="block text-sm font-bold text-emerald-800">🎙️ تسجيل صوتي</span><span class="block text-[10px] text-slate-500 mt-1">${formatFileSize(meta.size)} · ${cloudBadge}</span>` : `<span class="block font-bold text-sm truncate">${isImage?"🖼️ ":isVideo?"🎬 ":"📎 "}${esc(meta.name||"مرفق")}</span><span class="block text-[10px] text-slate-500 mt-1">${formatFileSize(meta.size)} · ${cloudBadge}</span>`}
                         </span>
                     </label>
                 </div>`;
@@ -11865,6 +11866,22 @@ function pdf(){
   w.document.open();w.document.write(h);w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},500)
 }
 window.xpEmpReportCollect=collect;window.xpEmpReportSummary=summary;
+})();
+</script>
+
+<script id="xpMediaAutoPause">
+(function(){
+"use strict";
+var S=new Set();
+function hidden(el){return !el.isConnected||el.getClientRects().length===0}
+document.addEventListener("play",function(e){var t=e.target;if(t&&(t.tagName==="AUDIO"||t.tagName==="VIDEO"))S.add(t)},true);
+function sweep(){S.forEach(function(el){
+  if(el.paused||el.ended){S.delete(el);return}
+  if(hidden(el)){try{el.pause()}catch(e){}S.delete(el)}
+})}
+setInterval(sweep,250);
+new MutationObserver(function(){sweep()}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]});
+document.addEventListener("visibilitychange",function(){if(document.hidden)S.forEach(function(el){try{if(el.tagName==="VIDEO")el.pause()}catch(e){}})});
 })();
 </script>
 </body>
