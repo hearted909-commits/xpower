@@ -11903,7 +11903,7 @@ window.xpRunCardHtml=function(o,arch){
 <script id="xpForwardSplit">
 (function(){
 "use strict";
-var MIN=10;
+var MIN=10,ST={},stKey="";
 function e2(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function deptOf(e){var d=String(e&&e.dept||"");var x=(departments||[]).find(function(z){return String(z.id)===d||String(z.name)===d});return x?x.name:d}
 function isMgmt(e){return /[إا]دار/.test(String(deptOf(e)||""))}
@@ -11923,71 +11923,110 @@ function destDept(){
 }
 function pool(){var d=destDept();return d?(employees||[]).filter(function(e){return deptOf(e)===d&&!isMgmt(e)}):[]}
 function load(emp){try{return (orders||[]).filter(function(o){return !/جاهز|تم التسليم/.test(String(o.status||""))&&orderIsAssignedToEmployee(o,emp)}).reduce(function(s,o){return s+orderPiecesFor(o,emp)},0)}catch(e){return 0}}
-function opts(){return '<option value="">-- الموظف --</option>'+pool().map(function(e){return '<option value="'+e2(e.id)+'">'+e2(e.name)+'</option>'}).join("")}
-function rows(){return [].slice.call(document.querySelectorAll("#xpFwRows .xs-r"))}
-function data(){return rows().map(function(r){return{empId:r.querySelector("select").value,pieces:Math.floor(Number(r.querySelector("input").value)||0)}})}
 function T(){var o=ord();return o?Math.max(1,orderPieces(o)):1}
-function upd(){var t=document.getElementById("xpFwTot");if(!t)return;var s=data().reduce(function(a,x){return a+x.pieces},0);t.textContent=(s===T()?"✓ ":"")+"المجموع "+s+" من "+T()+" قطعة";t.style.color=s===T()?"#166534":"#b45309"}
-function addRow(){
-  var box=document.getElementById("xpFwRows");if(!box)return;
-  var r=document.createElement("div");r.className="xs-r";
-  r.innerHTML='<select>'+opts()+'</select><input type="number" min="1" step="1" placeholder="القطع"><button type="button" class="xs-x" title="حذف">✕</button>';
-  r.querySelector(".xs-x").onclick=function(){r.remove();upd()};
-  r.addEventListener("input",upd);r.addEventListener("change",upd);box.appendChild(r);upd();
-}
-function evenly(){var rs=rows();if(!rs.length)return;var t=T(),n=rs.length,b=Math.floor(t/n),m=t%n;rs.forEach(function(r,i){r.querySelector("input").value=b+(i<m?1:0)});upd()}
-function least(){
-  var rs=rows();if(!rs.length)return;var t=T();
-  var L=rs.map(function(r){var e=(employees||[]).find(function(x){return String(x.id)===r.querySelector("select").value});return e?load(e):0}),A=rs.map(function(){return 0});
-  for(var k=0;k<t;k++){var mi=0;for(var i=1;i<rs.length;i++)if(L[i]+A[i]<L[mi]+A[mi])mi=i;A[mi]++}
-  rs.forEach(function(r,i){r.querySelector("input").value=A[i]||""});upd();
-}
+function pl(n){n=Number(n)||0;if(n===1)return "قطعة واحدة";if(n===2)return "قطعتان";if(n>=3&&n<=10)return n+" قطع";return n+" قطعة"}
+function data(){return Object.keys(ST).filter(function(k){return ST[k]>0}).map(function(k){return{empId:k,pieces:ST[k]}}).filter(function(x){return pool().some(function(e){return String(e.id)===String(x.empId)})})}
+function sum(){return data().reduce(function(a,x){return a+x.pieces},0)}
 function active(){var on=document.getElementById("xpFwOn");return !!(on&&on.checked)}
+function check(){
+  var dn=destDept();if(!dn)return "اختر القسم الذي سيُحوَّل إليه الطلب أولاً.";
+  if(pool().length<2)return "لا يوجد في هذا القسم موظفان على الأقل للتوزيع.";
+  var d=data();if(d.length<2)return "فعّل موظفين اثنين على الأقل للتوزيع.";
+  var s=sum(),t=T();
+  if(s<t)return "بقي "+pl(t-s)+" لتكتمل — وزّعها لتتفعّل زر التأكيد";
+  if(s>t)return "زاد التوزيع "+pl(s-t)+" عن قطع الطلب ("+t+").";
+  return "";
+}
+function css(){
+  if(document.getElementById("xpFwCss"))return;var s=document.createElement("style");s.id="xpFwCss";
+  s.textContent="#xpFwSplit .fw-tgl{display:flex;gap:8px;align-items:center;font-weight:800;font-size:13px;background:#eff6ff;border:1px dashed #93c5fd;border-radius:12px;padding:10px;cursor:pointer}"+
+  "#xpFwSplit .fw-cnt{border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;margin-top:10px}"+
+  "#xpFwSplit .fw-cnt.o{background:#fff7ed;border:1.5px solid #fdba74;color:#9a3412}#xpFwSplit .fw-cnt.g{background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46}#xpFwSplit .fw-cnt.r{background:#fef2f2;border:1.5px solid #fca5a5;color:#991b1b}"+
+  "#xpFwSplit .fw-big{font-size:26px;font-weight:900;line-height:1.1}#xpFwSplit .fw-sm{font-size:12px;font-weight:700}"+
+  "#xpFwSplit .fw-bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:6px;width:130px}#xpFwSplit .fw-bar i{display:block;height:100%;background:currentColor}"+
+  "#xpFwSplit .fw-tools{display:flex;gap:8px;margin-top:10px}#xpFwSplit .fw-tools button{flex:1;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:14px;padding:11px 6px;font-size:13px;font-weight:800;color:#334155;cursor:pointer}"+
+  "#xpFwSplit .fw-sec{font-size:12px;font-weight:800;color:#64748b;margin:10px 0 6px}"+
+  "#xpFwSplit .fw-card{border:2px solid #e2e8f0;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:11px;background:#fff;margin-bottom:8px}#xpFwSplit .fw-card.on{border-color:#10b981;background:#f0fdf4}"+
+  "#xpFwSplit .fw-av{width:42px;height:42px;border-radius:50%;background:#e2e8f0;color:#475569;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;flex:0 0 auto}#xpFwSplit .fw-card.on .fw-av{background:#10b981;color:#fff}"+
+  "#xpFwSplit .fw-inf{flex:1;min-width:0}#xpFwSplit .fw-nm{font-weight:800;font-size:15px;color:#0f172a}#xpFwSplit .fw-ld{font-size:11.5px;color:#94a3b8;margin-top:2px}#xpFwSplit .fw-card.on .fw-ld{color:#64748b}#xpFwSplit .fw-ld.low{color:#15803d!important;font-weight:800}"+
+  "#xpFwSplit .fw-st{display:flex;align-items:center;gap:6px;flex:0 0 auto}#xpFwSplit .fw-st b{width:36px;height:36px;border-radius:12px;background:#fff;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#334155;cursor:pointer;user-select:none}#xpFwSplit .fw-st b.dis{opacity:.35;cursor:not-allowed}"+
+  "#xpFwSplit .fw-st span{min-width:28px;text-align:center;font-size:20px;font-weight:900;color:#065f46}"+
+  "#xpFwSplit .fw-tg{width:48px;height:28px;border-radius:99px;background:#cbd5e1;position:relative;cursor:pointer;flex:0 0 auto}#xpFwSplit .fw-tg:after{content:'';position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff}"+
+  "#xpFwSplit .fw-hint{font-size:12px;text-align:center;font-weight:700;margin-top:6px}";
+  document.head.appendChild(s);
+}
 function build(){
   var m=document.getElementById("taskForwardModal");if(!m||document.getElementById("xpFwSplit"))return;
-  var host=m.querySelector(".p-4.space-y-4");if(!host)return;
-  var btns=host.lastElementChild;
+  var host=m.querySelector(".p-4.space-y-4");if(!host)return;css();
   var d=document.createElement("div");d.id="xpFwSplit";d.style.display="none";
-  d.innerHTML='<label class="xs-on" style="display:flex;gap:8px;align-items:center;font-weight:800;font-size:13px;background:#eff6ff;border:1px dashed #93c5fd;border-radius:12px;padding:10px"><input type="checkbox" id="xpFwOn"> توزيع الطلب على أكثر من موظف في القسم</label><div id="xpFwBox" style="display:none;margin-top:8px"><div id="xpFwHint" style="font-size:11px;color:#64748b;margin-bottom:6px"></div><div id="xpFwRows"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><button type="button" class="xs-b" id="xpFwAdd">+ إضافة موظف</button><button type="button" class="xs-b g" id="xpFwEq">⚖ وزّع بالتساوي</button><button type="button" class="xs-b g" id="xpFwLl">📉 حسب الأقل حملاً</button></div><div class="xs-t" id="xpFwTot" style="margin-top:6px;font-weight:800;font-size:12px"></div></div>';
-  host.insertBefore(d,btns);
-  var on=d.querySelector("#xpFwOn"),bx=d.querySelector("#xpFwBox");
-  on.onchange=function(){bx.style.display=on.checked?"block":"none";if(on.checked&&!rows().length){addRow();addRow()}};
-  d.querySelector("#xpFwAdd").onclick=addRow;d.querySelector("#xpFwEq").onclick=evenly;d.querySelector("#xpFwLl").onclick=least;
+  d.innerHTML='<label class="fw-tgl"><input type="checkbox" id="xpFwOn"> توزيع الطلب على أكثر من موظف في القسم</label><div id="xpFwBox" style="display:none"><div class="fw-cnt o" id="xpFwCnt"></div><div class="fw-tools"><button type="button" id="xpFwEq">⚖ بالتساوي</button><button type="button" id="xpFwLl">📉 حسب الأقل حملاً</button></div><div class="fw-sec" id="xpFwSec"></div><div id="xpFwCards"></div><div class="fw-hint" id="xpFwHint"></div></div>';
+  host.insertBefore(d,host.lastElementChild);
+  var on=d.querySelector("#xpFwOn");
+  on.onchange=function(){d.querySelector("#xpFwBox").style.display=on.checked?"block":"none";paintHead();paint()};
+  d.querySelector("#xpFwEq").onclick=function(){fill(false)};d.querySelector("#xpFwLl").onclick=function(){fill(true)};
+  d.querySelector("#xpFwCards").addEventListener("click",function(ev){
+    var t=ev.target.closest("[data-fw]");if(!t)return;
+    var id=t.getAttribute("data-id"),a=t.getAttribute("data-fw"),cur=ST[id]||0,rem=T()-sum();
+    if(a==="tg"){ST[id]=rem>0?1:1}
+    else if(a==="plus"){if(rem>0)ST[id]=cur+1}
+    else if(a==="minus"){ST[id]=cur-1;if(ST[id]<1)delete ST[id]}
+    paint();
+  });
 }
-var lastKey="";
+function fill(byLoad){
+  var P=pool(),act=data().map(function(x){return String(x.empId)});
+  var sel=act.length>=2?P.filter(function(e){return act.indexOf(String(e.id))>-1}):P;
+  var t=T(),A={};sel.forEach(function(e){A[e.id]=0});
+  if(byLoad){var L={};sel.forEach(function(e){L[e.id]=load(e)});
+    for(var k=0;k<t;k++){var b=sel[0];sel.forEach(function(e){if(L[e.id]+A[e.id]<L[b.id]+A[b.id])b=e});A[b.id]++}
+  }else{var n=sel.length,q=Math.floor(t/n),r=t%n;sel.forEach(function(e,i){A[e.id]=q+(i<r?1:0)})}
+  ST={};sel.forEach(function(e){if(A[e.id]>0)ST[e.id]=A[e.id]});paint();
+}
+function paintHead(){
+  var m=document.getElementById("taskForwardModal");if(!m)return;
+  var h=m.querySelector("h3"),o=ord();if(!h||!o)return;
+  h.textContent=active()?("توزيع الطلب "+(o.inv||o.id)):"تحويل الطلب";
+  var sub=document.getElementById("taskForwardSubtitle");
+  if(sub&&active()){var dn=destDept();sub.textContent=(o.customer||"-")+" · "+T()+" قطعة"+(dn?(" · إلى "+dn):"")}
+  else if(sub)sub.textContent="الفاتورة: "+(o.inv||"-")+" — العميل: "+(o.customer||"-")+" — المرجع: "+refNo(o);
+}
+function paint(){
+  var box=document.getElementById("xpFwCards");if(!box)return;
+  var P=pool(),t=T(),s=sum(),act=active(),min=null;
+  P.forEach(function(e){var l=load(e);if(min==null||l<min)min=l});
+  var cnt=document.getElementById("xpFwCnt");
+  var cls=s===t?"g":(s>t?"r":"o");
+  cnt.className="fw-cnt "+cls;
+  cnt.innerHTML='<div><div class="fw-sm">وُزّع</div><div class="fw-big">'+s+' / '+t+(s===t?' ✓':'')+'</div></div><div style="text-align:left"><div class="fw-sm">'+(s===t?'التوزيع مكتمل':(s>t?'زاد '+pl(s-t):'بقي '+pl(t-s)))+'</div><div class="fw-bar"><i style="width:'+Math.min(100,Math.round(s/t*100))+'%"></i></div></div>';
+  var dn=destDept();
+  document.getElementById("xpFwSec").textContent=dn?("موظفو "+dn+" (فعّل من سيشارك)"):"اختر القسم أولاً لتظهر قائمة موظفيه";
+  var rem=t-s;
+  box.innerHTML=P.map(function(e){
+    var v=ST[e.id]||0,on=v>0,l=load(e);
+    return '<div class="fw-card'+(on?' on':'')+'"><div class="fw-av">'+e2(String(e.name||"?").trim().charAt(0))+'</div><div class="fw-inf"><div class="fw-nm">'+e2(e.name)+'</div><div class="fw-ld'+(l===min?' low':'')+'">حمله الآن: '+(l===0?'لا شيء':pl(l))+(l===min?' · الأقل حملاً':'')+'</div></div>'+
+      (on?'<div class="fw-st"><b data-fw="plus" data-id="'+e2(e.id)+'" class="'+(rem>0?'':'dis')+'">+</b><span>'+v+'</span><b data-fw="minus" data-id="'+e2(e.id)+'">−</b></div>':'<div class="fw-tg" data-fw="tg" data-id="'+e2(e.id)+'"></div>')+'</div>'
+  }).join("");
+  var msg=check(),hint=document.getElementById("xpFwHint");
+  if(hint){hint.textContent=msg||"جاهز — اضغط تأكيد التحويل والتوزيع";hint.style.color=msg?"#b45309":"#166534"}
+  var m=document.getElementById("taskForwardModal"),cb=m&&m.querySelector('button[onclick="submitTaskForward()"]');
+  if(cb){
+    if(act){cb.textContent=msg?"تأكيد التحويل والتوزيع":"✓ تأكيد التحويل والتوزيع";cb.disabled=!!msg;cb.style.opacity=msg?".55":"1";cb.style.cursor=msg?"not-allowed":"pointer";cb.style.background=msg?"#cbd5e1":"#16a34a";cb.style.color=msg?"#64748b":"#fff"}
+    else{cb.textContent="↗ تأكيد التحويل";cb.disabled=false;cb.style.opacity="";cb.style.cursor="";cb.style.background="";cb.style.color=""}
+  }
+}
 function tick(){
   try{
     var m=document.getElementById("taskForwardModal");
-    if(!m||m.classList.contains("hidden")){lastKey="";return}
+    if(!m||m.classList.contains("hidden")){stKey="";return}
     build();var d=document.getElementById("xpFwSplit");if(!d)return;
     var o=ord(),ok=allowed(o);d.style.display=ok?"block":"none";
     if(!ok){var on0=document.getElementById("xpFwOn");if(on0&&on0.checked){on0.checked=false;on0.onchange()}return}
     var key=String(taskForwardOrderId)+"|"+destDept();
-    if(key!==lastKey){
-      lastKey=key;
-      var h=document.getElementById("xpFwHint");
-      var dn=destDept();
-      if(h)h.textContent=dn?("الموظفون المتاحون في «"+dn+"» (بدون الإدارة). الطلب "+T()+" قطعة."):"اختر القسم أولاً لتظهر قائمة موظفيه.";
-      rows().forEach(function(r){var s=r.querySelector("select"),cur=s.value;s.innerHTML=opts();if(pool().some(function(e){return String(e.id)===cur}))s.value=cur});
-      upd();
-    }
+    if(key!==stKey){stKey=key;ST={};paintHead();paint()}
+    else if(active())paint();
   }catch(e){}
 }
 setInterval(tick,500);
-function check(){
-  var dn=destDept();if(!dn)return "اختر القسم الذي سيُحوَّل إليه الطلب أولاً.";
-  if(pool().length<2)return "لا يوجد في هذا القسم موظفان على الأقل للتوزيع.";
-  var d=data();if(d.length<2)return "أضف موظفين اثنين على الأقل للتوزيع.";
-  var seen={};
-  for(var i=0;i<d.length;i++){
-    if(!d[i].empId)return "اختر الموظف في كل سطر من سطور التوزيع.";
-    if(seen[d[i].empId])return "لا يمكن تكرار نفس الموظف في التوزيع.";seen[d[i].empId]=1;
-    if(!(d[i].pieces>=1))return "اكتب عدد القطع لكل موظف (1 أو أكثر).";
-  }
-  var s=d.reduce(function(a,x){return a+x.pieces},0);
-  if(s!==T())return "مجموع القطع الموزعة ("+s+") لا يساوي قطع الطلب ("+T()+").";
-  return "";
-}
 var orig=window.submitTaskForward;
 window.submitTaskForward=function(){
   if(!active()||!allowed(ord()))return orig.apply(this,arguments);
@@ -12006,7 +12045,8 @@ window.submitTaskForward=function(){
     try{saveOrders()}catch(e){}
     try{render()}catch(e){}
     closeTaskForward();
-    var on=document.getElementById("xpFwOn");if(on){on.checked=false;on.onchange();document.getElementById("xpFwRows").innerHTML=""}
+    var on=document.getElementById("xpFwOn");if(on){on.checked=false;on.onchange()}
+    ST={};stKey="";
   }
 };
 })();
