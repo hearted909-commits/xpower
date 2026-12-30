@@ -3767,7 +3767,7 @@ async function saveOrderAttachment(orderId,file,kind){
         tx.onerror=()=>reject(tx.error||new Error("تعذر حفظ المرفق"));
     });
     db.close();
-    try{ const up=(typeof cloudUploadAttachment==="function")?await cloudUploadAttachment(meta,file):null; if(up){ meta.url=up.url; meta.path=up.path; } }catch(err){ console.warn("cloud upload failed (kept locally)",err); meta.uploadErr=(file.size>25*1024*1024)?"size":"net"; if(meta.uploadErr==="size"){ try{alert("حجم الملف ("+Math.round(file.size/1048576)+" MB) أكبر من الحد المسموح للرفع للسحابة (25 MB)، لذلك لن يظهر للموظفين على الأجهزة الأخرى. قصّر مدة الفيديو أو قلّل جودته ثم أعد إضافته.")}catch(e){} } }
+    try{ const up=(typeof cloudUploadAttachment==="function")?await cloudUploadAttachment(meta,file):null; if(up){ meta.url=up.url; meta.path=up.path; } else { meta.uploadErr="notready"; } }catch(err){ console.warn("cloud upload failed (kept locally)",err); meta.uploadErr=(file.size>25*1024*1024)?"size":"net"; meta.uploadMsg=String(err&&(err.code||err.message)||err).slice(0,160); if(meta.uploadErr==="size"){ try{alert("حجم الملف ("+Math.round(file.size/1048576)+" MB) أكبر من الحد المسموح للرفع للسحابة (25 MB)، لذلك لن يظهر للموظفين على الأجهزة الأخرى. قصّر مدة الفيديو أو قلّل جودته ثم أعد إضافته.")}catch(e){} } }
     return meta;
 }
 
@@ -8472,7 +8472,7 @@ async function cloudUploadAttachment(meta,file){
   if(window.FB.storageApi){
     try{
       var path='attachments/'+ord+'/'+mid+'-'+stamp+xpExt(file.name);
-      var url=await window.FB.storageApi.upload(path,file,file.type);
+      var url=await Promise.race([window.FB.storageApi.upload(path,file,file.type),new Promise(function(_,rej){setTimeout(function(){rej(new Error('Storage timeout'))},45000)})]);
       return {path:path,url:url};
     }catch(e){console.warn('Storage upload failed, using Realtime Database fallback',e);}
   }
@@ -8504,8 +8504,32 @@ async function xpAttachmentUrl(meta){
   return null;
 }
 function xpMissingAttachmentHtml(meta){
-  return '<div class="border border-amber-300 rounded-xl p-3 bg-amber-50 text-amber-900 text-xs leading-6"><div class="font-extrabold mb-1">⚠️ '+esc(meta&&meta.name||'مرفق')+'</div>'+(meta&&meta.uploadErr==='size'?'حجم هذا المرفق أكبر من الحد المسموح للرفع للسحابة (25 MB) فلا يظهر إلا على الجهاز الذي أُضيف منه. احذفه وأعد إضافة نسخة أقصر أو أقل جودة.':'هذا المرفق محفوظ على الجهاز الذي أُضيف منه ولم يُرفع للسحابة بعد. افتح النظام على ذلك الجهاز وسجّل الدخول، وسيتم رفعه تلقائياً خلال دقيقة.')+'</div>';
+  return '<div class="border border-amber-300 rounded-xl p-3 bg-amber-50 text-amber-900 text-xs leading-6"><div class="font-extrabold mb-1">⚠️ '+esc(meta&&meta.name||'مرفق')+'</div>'+(meta&&meta.uploadMsg?'<div style="direction:ltr;text-align:left;color:#b91c1c;font-size:10px;margin:4px 0">'+esc(meta.uploadMsg)+'</div>':'')+'<button type="button" onclick="xpRetryUpload(\''+esc(meta.orderId)+'\',\''+esc(meta.id)+'\')" style="margin:6px 0;background:#2563eb;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:800;font-size:12px">⬆ رفع الآن من هذا الجهاز</button><br>'+(meta&&meta.uploadErr==='size'?'حجم هذا المرفق أكبر من الحد المسموح للرفع للسحابة (25 MB) فلا يظهر إلا على الجهاز الذي أُضيف منه. احذفه وأعد إضافة نسخة أقصر أو أقل جودة.':'هذا المرفق محفوظ على الجهاز الذي أُضيف منه ولم يُرفع للسحابة بعد. افتح النظام على ذلك الجهاز وسجّل الدخول، وسيتم رفعه تلقائياً خلال دقيقة.')+'</div>';
 }
+
+async function xpRetryUpload(orderId,id){
+  var o=orders.find(function(x){return String(x.id)===String(orderId)});
+  var meta=o&&(o.attachments||[]).find(function(m){return String(m.id)===String(id)});
+  if(!meta){alert('المرفق غير موجود.');return}
+  if(!xpCloudReady()){alert('الاتصال بقاعدة البيانات غير جاهز. تأكد من الإنترنت وأن شارة المزامنة خضراء ثم أعد المحاولة.');return}
+  var st=null;try{st=await getOrderAttachment(meta.id)}catch(e){}
+  if(!st||!st.blob){alert('الملف الأصلي غير موجود على هذا الجهاز. افتح الطلب من الجهاز الذي أُضيف منه، أو احذف المرفق وأعد إضافته.');return}
+  var f=new File([st.blob],meta.name||'file',{type:meta.type||st.blob.type||''}),errs=[],ok=null;
+  var ord=String(meta.orderId||'x').replace(/[^A-Za-z0-9_-]/g,'_'),mid=String(meta.id).replace(/[^A-Za-z0-9_-]/g,'_'),stamp=Date.now();
+  if(window.FB.storageApi){
+    try{var path='attachments/'+ord+'/'+mid+'-'+stamp+xpExt(f.name);
+      var url=await Promise.race([window.FB.storageApi.upload(path,f,f.type),new Promise(function(_,r){setTimeout(function(){r(new Error('timeout 45s'))},45000)})]);
+      ok={path:path,url:url}}catch(e){errs.push('Storage: '+(e.code||'')+' '+(e.message||e))}
+  }
+  if(!ok){
+    if(/^video\//.test(f.type)&&f.size>12*1024*1024){var g=await xpMaybeCompressVideo(f,0);if(g)f=g}
+    if(f.size>XPRTDBMAX){errs.push('حجم الملف '+Math.round(f.size/1048576)+' MB أكبر من 25 MB');}
+    else{try{var key=mid+'-'+stamp;await xpRtdbUpload(key,f);ok={path:'rtdb:'+key,url:null}}catch(e){errs.push('RTDB: '+(e.code||'')+' '+(e.message||e))}}
+  }
+  if(ok){meta.url=ok.url;meta.path=ok.path;delete meta.uploadErr;delete meta.uploadMsg;saveOrders();alert('تم رفع المرفق بنجاح.');try{await showOrderAttachments(orderId)}catch(e){}}
+  else{meta.uploadMsg=errs.join(' | ').slice(0,300);saveOrders();alert('فشل الرفع:\n'+errs.join('\n'));try{await showOrderAttachments(orderId)}catch(e){}}
+}
+window.xpRetryUpload=xpRetryUpload;
 async function xpMaybeCompressImage(file){
   try{
     if(!file||!String(file.type||'').startsWith('image/')||file.type==='image/gif'||file.type==='image/svg+xml')return file;
