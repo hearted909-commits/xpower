@@ -9426,7 +9426,7 @@ if(typeof _op==="function"){window.openNewOrderModal=function(){window.__xpCD={}
 function sync(){
  var d=load(),st=document.getElementById("xpHiddenBuiltinCss");
  if(!st){st=document.createElement("style");st.id="xpHiddenBuiltinCss";document.head.appendChild(st)}
- var css=Object.keys(d.hidden).map(function(id){return '[data-v26-new-form="'+id+'"]{display:none!important}'}).join("");
+ var css=Object.keys(d.hidden).map(function(id){return 'html body #v26NewMeasureButtons:not(#xa):not(#xb):not(#xc) button[data-v26-new-form="'+id+'"][data-v26-new-form]{display:none!important}'}).join("");
  if(st.textContent!==css)st.textContent=css;
  var box=document.getElementById("v26NewMeasureButtons");
  if(box){
