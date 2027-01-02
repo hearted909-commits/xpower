@@ -9273,10 +9273,34 @@ function boxed(m){return !!(m&&m.boxes&&m.boxes.length===m.fields.length)}
 function resizeImg(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var full=document.createElement("canvas"),fs=Math.min(1,1600/Math.max(im.width,im.height));full.width=Math.round(im.width*fs);full.height=Math.round(im.height*fs);var fx=full.getContext("2d");fx.fillStyle="#fff";fx.fillRect(0,0,full.width,full.height);fx.drawImage(im,0,0,full.width,full.height);var m=900,s=Math.min(1,m/Math.max(im.width,im.height));var c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.82),findRedBoxes(full))};im.onerror=function(){alert("تعذر قراءة الصورة")};im.src=r.result};r.readAsDataURL(file)}
 
 /* ===== شاشة الإدارة (للأدمن فقط) ===== */
+function trashSection(host){
+ if(!host||!isAdmin())return;
+ var old=host.querySelector(".xpt-mann");if(old)old.remove();
+ var d=load(),items=BUILTIN.filter(function(b){return d.hidden[b.id]===1}).map(function(b){return {id:b.id,name:b.name,icon:b.icon,built:1}})
+  .concat(d.list.filter(function(m){return m.deleted&&!m.purged}));
+ var el=document.createElement("div");el.className="xpt-mann";el.style.cssText="padding:10px 14px;border-bottom:6px solid #f1f5f9";
+ el.innerHTML='<div style="font-weight:900;margin-bottom:6px">📐 المانيكانات المحذوفة ('+items.length+')</div>'+
+  (items.length?items.map(function(m){return '<div class="xpm-row"><span>'+esc2(m.icon||"📐")+' <b>'+esc2(m.name)+'</b></span><span style="display:flex;gap:6px"><button type="button" class="xpm-b xpm-ok" data-mr="'+esc2(m.id)+'">↩ استرجاع</button><button type="button" class="xpm-b xpm-del" data-mp="'+esc2(m.id)+'">⛔ حذف نهائي</button></span></div>'}).join(""):'<div style="color:#94a3b8;font-size:13px">ما فيه مانيكانات محذوفة.</div>');
+ host.insertBefore(el,host.firstChild);
+ el.addEventListener("click",function(e){
+  var r=e.target.dataset.mr,p=e.target.dataset.mp,id=r||p;if(!id)return;
+  if(p&&!confirm("حذف المانيكان نهائياً؟ ما تقدر تسترجعه بعدها."))return;
+  var x=load(),built=BUILTIN.some(function(b){return b.id===id});
+  if(built){if(r)delete x.hidden[id];else x.hidden[id]=2}
+  else if(r)x.list.forEach(function(m){if(m.id===id){delete m.deleted;delete m.deletedAt}});
+  else{
+   /* لو فيه طلب قديم يستخدمه نحتفظ ببياناته مخفية حتى تبقى صورته في الطلب */
+   var used=false;try{used=JSON.stringify(orders).indexOf(id)>-1||Object.keys(localStorage).some(function(k){return k!==KEY&&String(localStorage.getItem(k)).indexOf(id)>-1})}catch(e){used=true}
+   if(used)x.list.forEach(function(m){if(m.id===id)m.purged=true});else x.list=x.list.filter(function(m){return m.id!==id});
+  }
+  if(save(x)){sync();trashSection(host)}
+ });
+}
+window.xpMannTrashSection=trashSection;
 function openManage(editId){
  if(!isAdmin()){alert("ليس لديك صلاحية إدارة المانيكانات.");return}
  var d=load();
- var rows=BUILTIN.map(function(b){var h=d.hidden[b.id];return '<div class="xpm-row"><span>'+b.icon+' <b>'+esc2(b.name)+'</b> <small style="color:#64748b">(أساسي)'+(h?' — محذوف من الطلبات الجديدة':'')+'</small></span><button class="xpm-b '+(h?'xpm-wh':'xpm-del')+'" data-bi="'+b.id+'">'+(h?'استرجاع':'حذف')+'</button></div>'}).join("");
+ var rows=BUILTIN.filter(function(b){return !d.hidden[b.id]}).map(function(b){return '<div class="xpm-row"><span>'+b.icon+' <b>'+esc2(b.name)+'</b> <small style="color:#64748b">(أساسي)</small></span><button type="button" class="xpm-b xpm-del" data-bi="'+b.id+'">حذف</button></div>'}).join("");
  rows+=d.list.filter(function(m){return !m.deleted}).map(function(m){return '<div class="xpm-row"><span style="display:flex;align-items:center;gap:8px">'+(m.image?'<img src="'+m.image+'">':'')+'<span>'+esc2(m.icon||"📐")+' <b>'+esc2(m.name)+'</b><br><small style="color:#64748b">'+m.fields.length+' خانة: '+esc2(m.fields.join("، "))+'</small></span></span><span style="display:flex;gap:6px"><button type="button" class="xpm-b xpm-pr" data-ed="'+esc2(m.id)+'">تعديل</button><button type="button" class="xpm-b xpm-del" data-ci="'+esc2(m.id)+'">حذف</button></span></div>'}).join("");
  var o=overlay('<div class="xpm-h"><b>⚙ إدارة المانيكانات ونماذج المقاسات</b><button class="xpm-x" data-close>✕</button></div>'+
   '<div style="max-height:34vh;overflow:auto;margin-bottom:10px">'+rows+'</div>'+
@@ -9322,8 +9346,11 @@ function openManage(editId){
   if(t.hasAttribute("data-close")){o.remove();return}
   if(t.hasAttribute("data-cancel")){o.remove();openManage();return}
   if(t.dataset.ed){o.remove();openManage(t.dataset.ed);return}
-  if(t.dataset.bi){var dd=load();var id=t.dataset.bi;if(dd.hidden[id]){delete dd.hidden[id]}else{if(!confirm("حذف هذا المانيكان من الطلبات الجديدة؟ الطلبات القديمة تبقى كما هي."))return;dd.hidden[id]=1}save(dd);o.remove();sync();openManage();return}
-  if(t.dataset.ci){if(!confirm("حذف هذا المانيكان؟ الطلبات القديمة المحفوظة فيها مقاساته تبقى كما هي."))return;var d2=load();d2.list.forEach(function(m){if(m.id===t.dataset.ci)m.deleted=true});save(d2);o.remove();sync();openManage();return}
+  if(t.dataset.bi||t.dataset.ci){
+   if(!confirm("نقل هذا المانيكان إلى سلة المحذوفات؟ تقدر تسترجعه من هناك، والطلبات القديمة تبقى كما هي."))return;
+   var dt=load();
+   if(t.dataset.bi)dt.hidden[t.dataset.bi]=1;else dt.list.forEach(function(m){if(m.id===t.dataset.ci){m.deleted=true;m.deletedAt=new Date().toISOString()}});
+   if(save(dt)){o.remove();sync();openManage()}return}
   if(t.id==="xpmAdd"){
    var name=o.querySelector("#xpmName").value.trim();
    if(!name){alert("اكتب اسم المانيكان");return}
@@ -10535,6 +10562,7 @@ function list(){
   return '<tr class="xpt-row" data-tid="'+E(t.trashId)+'" data-s="'+E(s)+'"><td>'+(i+1)+'</td><td style="font-weight:900;color:#1e3a8a">'+E(o.inv||"-")+'</td><td style="font-weight:800">'+E(o.customer||"-")+'</td><td dir="ltr">'+E(o.phone||"")+'</td><td><span class="xpt-badge">'+E(o.status||"-")+'</span></td><td>'+E(t.deletedBy)+'</td><td>'+fdt(t.deletedAt)+'</td><td style="max-width:260px;white-space:pre-wrap">'+E(t.reason)+'</td></tr>'}).join("")+
  '</tbody></table>'+(items.length?'':'<div style="padding:40px;text-align:center;color:#94a3b8;font-weight:700">السلة فارغة.</div>')+'</div></div>';
  document.body.appendChild(d);
+ if(window.xpMannTrashSection)window.xpMannTrashSection(d.querySelector("#xptSearch").parentNode.nextElementSibling);
  d.addEventListener("click",function(e){
   if(e.target===d||e.target.closest(".xpo-x")){d.remove();return}
   var tr=e.target.closest("tr.xpt-row");if(tr)detail(tr.getAttribute("data-tid"))
